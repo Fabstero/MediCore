@@ -41,8 +41,8 @@ namespace MediCore.Controllers
                         .Include(h => h.Citas)
                         .AsQueryable();
 
-                    var idDoctorSesion = Session["IdDoctor"] as int?;
-                    var esDoctorRol = (Session["NombreRol"] as string ?? "").ToUpper() == "DOCTOR";
+                    var idDoctorSesion = _utilitario.ObtenerIdDoctor();
+                    var esDoctorRol = _utilitario.EsDoctor();
                     if (esDoctorRol && idDoctorSesion.HasValue)
                         historial = historial.Where(h => h.id_doctor == idDoctorSesion.Value);
                     ViewBag.EsDoctor = esDoctorRol;

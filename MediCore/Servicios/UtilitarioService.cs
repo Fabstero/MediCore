@@ -29,12 +29,30 @@ namespace MediCore.Servicios
             return rol == "DOCTOR";
         }
 
+        public string ObtenerNombreRol(MediCoreEntities db, int? idRol)
+        {
+            if (db == null || !idRol.HasValue)
+            {
+                return null;
+            }
+
+            try
+            {
+                return db.Database.SqlQuery<string>(
+                    "SELECT nombre_rol FROM dbo.tbRol WHERE id_rol = @p0", idRol.Value).FirstOrDefault();
+            }
+            catch
+            {
+                return null;
+            }
+        }
+
         private string ObtenerIp()
         {
             return HttpContext.Current?.Request?.UserHostAddress;
         }
 
-        public void RegistrarEvento(string controlador, string accion, string mensaje)
+        public void RegistrarEvento(string controlador, string accion, string mensaje, int? idUsuario = null)
         {
             try
             {
@@ -42,7 +60,7 @@ namespace MediCore.Servicios
                 {
                     dbContext.spRegistrarBitacora(
                         "INFO",
-                        ObtenerIdUsuarioActual(),
+                        idUsuario ?? ObtenerIdUsuarioActual(),
                         controlador,
                         accion,
                         mensaje,
@@ -56,7 +74,7 @@ namespace MediCore.Servicios
             }
         }
 
-        public void RegistrarErrorBitacora(Exception ex, string controlador, string accion)
+        public void RegistrarErrorBitacora(Exception ex, string controlador, string accion, int? idUsuario = null)
         {
             try
             {
@@ -64,7 +82,7 @@ namespace MediCore.Servicios
                 {
                     dbContext.spRegistrarBitacora(
                         "ERROR",
-                        ObtenerIdUsuarioActual(),
+                        idUsuario ?? ObtenerIdUsuarioActual(),
                         controlador,
                         accion,
                         ex.Message,

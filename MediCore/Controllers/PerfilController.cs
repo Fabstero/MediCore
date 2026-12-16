@@ -41,7 +41,7 @@ namespace MediCore.Controllers
                     Telefono = usuario.Telefono,
                     Cedula = usuario.Cedula,
                     FechaNacimiento = usuario.FechaNacimiento,
-                    NombreRol = ObtenerNombreRol(db, usuario.id_rol)
+                    NombreRol = _utilitario.ObtenerNombreRol(db, usuario.id_rol)
                 };
 
                 return View(model);
@@ -65,7 +65,7 @@ namespace MediCore.Controllers
 
                 model.Cedula = usuario.Cedula;
                 model.FechaNacimiento = usuario.FechaNacimiento;
-                model.NombreRol = ObtenerNombreRol(db, usuario.id_rol);
+                model.NombreRol = _utilitario.ObtenerNombreRol(db, usuario.id_rol);
 
                 if (!ModelState.IsValid)
                 {
@@ -130,7 +130,7 @@ namespace MediCore.Controllers
                     Telefono = usuario.Telefono,
                     Cedula = usuario.Cedula,
                     FechaNacimiento = usuario.FechaNacimiento,
-                    NombreRol = ObtenerNombreRol(db, usuario.id_rol)
+                    NombreRol = _utilitario.ObtenerNombreRol(db, usuario.id_rol)
                 };
 
                 if (!ModelState.IsValid)
@@ -165,24 +165,5 @@ namespace MediCore.Controllers
                 }
             }
         }
-
-        private string ObtenerNombreRol(MediCoreEntities db, int? idRol)
-        {
-            if (!idRol.HasValue)
-            {
-                return null;
-            }
-
-            try
-            {
-                return db.Database.SqlQuery<string>(
-                    "SELECT nombre_rol FROM dbo.tbRol WHERE id_rol = @p0", idRol.Value).FirstOrDefault();
-            }
-            catch
-            {
-                return null;
-            }
-        }
-
     }
 }

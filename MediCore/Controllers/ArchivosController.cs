@@ -58,8 +58,8 @@ namespace MediCore.Controllers
             {
                 try
                 {
-                    var esDoctorRol = (Session["NombreRol"] as string ?? "").ToUpper() == "DOCTOR";
-                    var idDoctorSesion = Session["IdDoctor"] as int?;
+                    var esDoctorRol = _utilitario.EsDoctor();
+                    var idDoctorSesion = _utilitario.ObtenerIdDoctor();
 
                     IQueryable<Archivos> query = db.Archivos.Include("Expedientes");
 
@@ -112,8 +112,8 @@ namespace MediCore.Controllers
         {
             using (var db = new MediCoreEntities())
             {
-                var esDoctorRol = (Session["NombreRol"] as string ?? "").ToUpper() == "DOCTOR";
-                var idDoctorSesion = Session["IdDoctor"] as int?;
+                var esDoctorRol = _utilitario.EsDoctor();
+                var idDoctorSesion = _utilitario.ObtenerIdDoctor();
 
                 IQueryable<EF.Expedientes> query = db.Expedientes;
 
