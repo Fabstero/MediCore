@@ -67,3 +67,11 @@ TestResults/
 ## Publishing
 publish/
 PublishProfiles/
+
+## Uploads, Local Secrets & Tools
+Uploads/
+MediCore/Uploads/
+nuget.exe
+Web.secrets.config
+**/Web.secrets.config
+
