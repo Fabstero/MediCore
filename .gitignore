@@ -67,3 +67,8 @@ TestResults/
 ## Publishing
 publish/
 PublishProfiles/
+
+## Local Secrets
+Web.secrets.config
+**/Web.secrets.config
+
