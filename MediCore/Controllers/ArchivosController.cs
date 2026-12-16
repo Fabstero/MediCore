@@ -18,7 +18,50 @@ namespace MediCore.Controllers
     public class ArchivosController : Controller
     {
         private const string NombreControlador = "Archivos";
+        private const int TamanoMaximoBytes = 10 * 1024 * 1024; // 10 MB
+        private static readonly HashSet<string> ExtensionesPermitidas = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
+        {
+            ".pdf", ".jpg", ".jpeg", ".png", ".doc", ".docx", ".xls", ".xlsx", ".txt"
+        };
+        private static readonly HashSet<string> MimesPermitidos = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
+        {
+            "application/pdf",
+            "image/jpeg",
+            "image/png",
+            "application/msword",
+            "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+            "application/vnd.ms-excel",
+            "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+            "text/plain",
+            "application/octet-stream"
+        };
         private readonly UtilitarioService _utilitario = new UtilitarioService();
+
+        private string ValidarArchivoSubido(HttpPostedFileBase archivoSubido)
+        {
+            if (archivoSubido == null || archivoSubido.ContentLength <= 0)
+                return null;
+
+            if (archivoSubido.ContentLength > TamanoMaximoBytes)
+                return "El archivo excede el tamaño máximo permitido (10 MB).";
+
+            var ext = Path.GetExtension(archivoSubido.FileName);
+            if (string.IsNullOrWhiteSpace(ext) || !ExtensionesPermitidas.Contains(ext))
+                return "Tipo de archivo no permitido. Extensiones válidas: PDF, JPG, PNG, DOC, DOCX, XLS, XLSX y TXT.";
+
+            if (!string.IsNullOrWhiteSpace(archivoSubido.ContentType) && !MimesPermitidos.Contains(archivoSubido.ContentType))
+                return "El tipo MIME del archivo no es válido.";
+
+            return null;
+        }
+
+        private static string SanitizarNombreBase(string nombreOriginal)
+        {
+            var baseNombre = Path.GetFileNameWithoutExtension(nombreOriginal ?? "archivo").Replace(" ", "_");
+            var invalidos = Path.GetInvalidFileNameChars();
+            var limpio = new string(baseNombre.Where(c => !invalidos.Contains(c)).ToArray());
+            return string.IsNullOrWhiteSpace(limpio) ? "archivo" : limpio;
+        }
 
         private string CarpetaUploads
         {
@@ -151,6 +194,12 @@ namespace MediCore.Controllers
         {
             ViewBag.ActiveMenu = NombreControlador;
 
+            var errorArchivo = ValidarArchivoSubido(archivoSubido);
+            if (!string.IsNullOrEmpty(errorArchivo))
+            {
+                ModelState.AddModelError("", errorArchivo);
+            }
+
             if (!ModelState.IsValid)
             {
                 CargarExpedientesViewBag(); 
@@ -201,7 +250,7 @@ namespace MediCore.Controllers
                         var ext = Path.GetExtension(archivoSubido.FileName);
                         var nombreFinal = string.Format("{0}_{1}{2}",
                             archivo.id_archivo,
-                            Path.GetFileNameWithoutExtension(archivoSubido.FileName).Replace(" ", "_"),
+                            SanitizarNombreBase(archivoSubido.FileName),
                             ext);
                         var rutaFinal = Path.Combine(CarpetaUploads, nombreFinal);
                         System.IO.File.Move(rutaTemporal, rutaFinal);
@@ -267,6 +316,12 @@ namespace MediCore.Controllers
         {
             ViewBag.ActiveMenu = NombreControlador;
 
+            var errorArchivo = ValidarArchivoSubido(archivoSubido);
+            if (!string.IsNullOrEmpty(errorArchivo))
+            {
+                ModelState.AddModelError("", errorArchivo);
+            }
+
             if (!ModelState.IsValid)
             {
                 CargarExpedientesViewBag(); 
@@ -292,7 +347,7 @@ namespace MediCore.Controllers
                             var ext = Path.GetExtension(archivoSubido.FileName);
                             var nombreFinal = string.Format("{0}_{1}{2}",
                                 archivoBD.id_archivo,
-                                Path.GetFileNameWithoutExtension(archivoSubido.FileName).Replace(" ", "_"),
+                                SanitizarNombreBase(archivoSubido.FileName),
                                 ext);
                             archivoSubido.SaveAs(Path.Combine(CarpetaUploads, nombreFinal));
                             archivoBD.contenido = Encoding.UTF8.GetBytes(nombreFinal);
