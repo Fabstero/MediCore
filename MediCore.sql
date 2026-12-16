@@ -1,4 +1,4 @@
-﻿USE [master]
+USE [master]
 GO
 
 IF NOT EXISTS (SELECT 1 FROM sys.databases WHERE name = N'MediCore')
@@ -55,7 +55,7 @@ BEGIN
 		[FechaNacimiento] [datetime] NULL,
 		[Telefono] [varchar](20) NOT NULL,
 		[Correo] [varchar](100) NOT NULL,
-		[Contrasenna] [varchar](10) NOT NULL,
+		[Contrasenna] [varchar](200) NOT NULL,
 		[Estado] [bit] NOT NULL,
 		[FechaExpiracionTemp] [datetime] NULL,
 	 CONSTRAINT [PK_tbUsuario] PRIMARY KEY CLUSTERED 
@@ -63,6 +63,12 @@ BEGIN
 		[Consecutivo] ASC
 	)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
 	) ON [PRIMARY]
+END
+GO
+
+IF COL_LENGTH('dbo.tbUsuario', 'Contrasenna') IS NOT NULL AND COL_LENGTH('dbo.tbUsuario', 'Contrasenna') < 200
+BEGIN
+	ALTER TABLE [dbo].[tbUsuario] ALTER COLUMN [Contrasenna] [varchar](200) NOT NULL
 END
 GO
 
@@ -113,7 +119,7 @@ CREATE OR ALTER PROCEDURE [dbo].[sp_RegistrarUsuario]
        @FechaNacimiento datetime,
        @Telefono varchar(20),
        @Correo varchar(100),
-       @Contrasenna varchar(10),
+       @Contrasenna varchar(200),
        @IdRol int
 AS
 BEGIN
@@ -751,7 +757,7 @@ CREATE OR ALTER PROCEDURE [dbo].[spRegistrarDoctor]
 	@Correo				nvarchar(150),
 	@Telefono			nvarchar(20) = NULL,
 	@IdEspecialidad		int,
-	@Contrasenna		varchar(10)
+	@Contrasenna		varchar(200)
 AS
 BEGIN
 	SET NOCOUNT ON;

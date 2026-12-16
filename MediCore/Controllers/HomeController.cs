@@ -13,6 +13,7 @@ namespace MediCore.Controllers
     {
         private const string NombreControlador = "Home";
         private readonly EmailService _emailService = new EmailService();
+        private readonly UtilitarioService _utilitario = new UtilitarioService();
 
         public ActionResult Index()
         {
@@ -35,9 +36,9 @@ namespace MediCore.Controllers
             {
                 try
                 {
-                    var usuario = db.tbUsuario.FirstOrDefault(u => u.Correo == correoLimpio && u.Contrasenna == contrasena);
+                    var usuario = db.tbUsuario.FirstOrDefault(u => u.Correo == correoLimpio);
 
-                    if (usuario == null)
+                    if (usuario == null || !_utilitario.VerificarContrasenna(contrasena, usuario.Contrasenna))
                     {
                         TempData["Error"] = "Correo o contraseña incorrectos.";
                         return View();
@@ -53,6 +54,12 @@ namespace MediCore.Controllers
                     {
                         TempData["Error"] = "La contraseña temporal expiró. Solicita una nueva recuperación de acceso.";
                         return View();
+                    }
+
+                    if (!_utilitario.EsHashContrasenna(usuario.Contrasenna))
+                    {
+                        usuario.Contrasenna = _utilitario.HashContrasenna(contrasena);
+                        db.SaveChanges();
                     }
 
                     Session["Consecutivo"] = usuario.Consecutivo;
@@ -115,7 +122,8 @@ namespace MediCore.Controllers
                     var idRolRecepcionista = db.Database.SqlQuery<int>(
                         "SELECT id_rol FROM dbo.tbRol WHERE nombre_rol = 'RECEPCIONISTA'").FirstOrDefault();
 
-                    db.sp_RegistrarUsuario(model.Nombre, cedulaLimpia, model.FechaNacimiento, model.Telefono, correoLimpio, model.Contrasenna, idRolRecepcionista);
+                    var contrasennaHash = _utilitario.HashContrasenna(model.Contrasenna);
+                    db.sp_RegistrarUsuario(model.Nombre, cedulaLimpia, model.FechaNacimiento, model.Telefono, correoLimpio, contrasennaHash, idRolRecepcionista);
 
                     RegistrarEvento(db, null, "Registro", string.Format("Usuario registrado con correo '{0}' (Cédula: {1}).", correoLimpio, cedulaLimpia));
 
@@ -161,10 +169,10 @@ namespace MediCore.Controllers
                 {
                     try
                     {
-                        var contrasennaTemporal = GenerarContrasennaTemporal();
+                        var contrasennaTemporal = _utilitario.GenerarContrasennaTemporal();
                         var expiracion = DateTime.Now.AddMinutes(30);
 
-                        usuario.Contrasenna = contrasennaTemporal;
+                        usuario.Contrasenna = _utilitario.HashContrasenna(contrasennaTemporal);
                         usuario.FechaExpiracionTemp = expiracion;
                         db.SaveChanges();
 
@@ -315,20 +323,6 @@ namespace MediCore.Controllers
             Session.Abandon();
 
             return RedirectToAction("Index");
-        }
-
-        private string GenerarContrasennaTemporal()
-        {
-            const string caracteres = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789";
-            var random = new Random();
-            var nuevaContrasenna = new char[8];
-
-            for (int i = 0; i < nuevaContrasenna.Length; i++)
-            {
-                nuevaContrasenna[i] = caracteres[random.Next(caracteres.Length)];
-            }
-
-            return new string(nuevaContrasenna);
         }
 
         private string ObtenerNombreRol(MediCoreEntities db, int? idRol)

@@ -146,7 +146,7 @@ namespace MediCore.Controllers
 
                 try
                 {
-                    usuario.Contrasenna = model.ContrasennaNueva;
+                    usuario.Contrasenna = _utilitario.HashContrasenna(model.ContrasennaNueva);
                     usuario.FechaExpiracionTemp = null;
 
                     db.Entry(usuario).State = EntityState.Modified;

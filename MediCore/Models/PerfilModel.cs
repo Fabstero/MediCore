@@ -32,7 +32,7 @@ namespace MediCore.Models
     public class CambiarContrasennaModel
     {
         [Required(ErrorMessage = "Debe ingresar la contraseña nueva.")]
-        [StringLength(10, MinimumLength = 6, ErrorMessage = "La contraseña debe tener al menos 6 caracteres (máximo 10).")]
+        [StringLength(64, MinimumLength = 6, ErrorMessage = "La contraseña debe tener entre 6 y 64 caracteres.")]
         [DataType(DataType.Password)]
         [Display(Name = "Contraseña nueva")]
         public string ContrasennaNueva { get; set; }
