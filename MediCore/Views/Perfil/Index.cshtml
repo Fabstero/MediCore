@@ -61,6 +61,12 @@
                         }
 
                         <div class="form-group mb-3">
+                            @Html.Label("ContrasennaActual", "Contraseña Actual", new { @class = "form-label" })
+                            @Html.Password("ContrasennaActual", null, new { @class = "form-control", placeholder = "Ingrese su contraseña actual" })
+                            @Html.ValidationMessage("ContrasennaActual", "", new { @class = "text-danger small" })
+                        </div>
+
+                        <div class="form-group mb-3">
                             @Html.Label("ContrasennaNueva", "Contraseña Nueva", new { @class = "form-label" })
                             @Html.Password("ContrasennaNueva", null, new { @class = "form-control", placeholder = "Mínimo 6 caracteres", maxlength = 10 })
                             @Html.ValidationMessage("ContrasennaNueva", "", new { @class = "text-danger small" })

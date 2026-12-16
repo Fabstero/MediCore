@@ -93,7 +93,7 @@ namespace MediCore.Controllers
 
                     Session["Nombre"] = usuario.Nombre;
 
-                    _utilitario.RegistrarEvento(NombreControlador, "CambiarContrasenna", "El usuario actualizó su contraseña.");
+                    _utilitario.RegistrarEvento(NombreControlador, "CambiarPerfil", "El usuario actualizó su información de perfil.");
 
                     TempData["SuccessPerfil"] = "Su información se actualizó correctamente.";
                     return RedirectToAction("Index");
@@ -138,6 +138,12 @@ namespace MediCore.Controllers
                     return View("Index", perfilModel);
                 }
 
+                if (!string.Equals(usuario.Contrasenna, model.ContrasennaActual, StringComparison.Ordinal))
+                {
+                    ModelState.AddModelError("ContrasennaActual", "La contraseña actual es incorrecta.");
+                    return View("Index", perfilModel);
+                }
+
                 if (model.ContrasennaNueva != model.ConfirmarContrasenna)
                 {
                     ModelState.AddModelError("ConfirmarContrasenna", "Las contraseñas no coinciden.");
@@ -152,7 +158,7 @@ namespace MediCore.Controllers
                     db.Entry(usuario).State = EntityState.Modified;
                     db.SaveChanges();
 
-                    _utilitario.RegistrarEvento(NombreControlador, "CambiarPerfil", "El usuario actualizó su información de perfil.");
+                    _utilitario.RegistrarEvento(NombreControlador, "CambiarContrasenna", "El usuario actualizó su contraseña.");
 
                     TempData["SuccessSeguridad"] = "Su contraseña se actualizó correctamente.";
                     return RedirectToAction("Index");
