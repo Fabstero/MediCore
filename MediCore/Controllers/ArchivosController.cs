@@ -137,6 +137,22 @@ namespace MediCore.Controllers
             }
         }
 
+        private bool DoctorTieneAccesoAExpediente(MediCoreEntities db, int? idExpediente)
+        {
+            if (!_utilitario.EsDoctor())
+                return true;
+
+            var idDoctor = _utilitario.ObtenerIdDoctor();
+            if (!idDoctor.HasValue || !idExpediente.HasValue)
+                return false;
+
+            var expediente = db.Expedientes.FirstOrDefault(e => e.id_expediente == idExpediente.Value);
+            if (expediente == null)
+                return false;
+
+            return db.Citas.Any(c => c.id_doctor == idDoctor.Value && c.id_paciente == expediente.id_paciente);
+        }
+
         [HttpGet]
         public ActionResult Create()
         {
@@ -161,6 +177,12 @@ namespace MediCore.Controllers
             {
                 try
                 {
+                    if (!DoctorTieneAccesoAExpediente(db, model.Id_Expediente))
+                    {
+                        TempData["Error"] = "No tiene permisos para adjuntar archivos a ese expediente.";
+                        return RedirectToAction("Index");
+                    }
+
                     int? idUsuarioSesion = Session["Consecutivo"] as int?;
 
                     byte[] contenidoFinal = Encoding.UTF8.GetBytes(string.Empty);
@@ -336,6 +358,12 @@ namespace MediCore.Controllers
                 if (archivo == null || archivo.contenido == null || archivo.contenido.Length == 0)
                     return HttpNotFound();
 
+                if (!DoctorTieneAccesoAExpediente(db, archivo.id_expediente))
+                {
+                    TempData["Error"] = "No tiene permisos para descargar este archivo.";
+                    return RedirectToAction("Index");
+                }
+
                 var nombreArchivo = Encoding.UTF8.GetString(archivo.contenido);
                 if (string.IsNullOrWhiteSpace(nombreArchivo)
                     || nombreArchivo.IndexOfAny(Path.GetInvalidFileNameChars()) != -1
@@ -416,6 +444,12 @@ namespace MediCore.Controllers
                 if (archivo == null)
                 {
                     TempData["Error"] = "El archivo solicitado no fue encontrado.";
+                    return RedirectToAction("Index");
+                }
+
+                if (!DoctorTieneAccesoAExpediente(db, archivo.id_expediente))
+                {
+                    TempData["Error"] = "No tiene permisos para ver este archivo.";
                     return RedirectToAction("Index");
                 }
 

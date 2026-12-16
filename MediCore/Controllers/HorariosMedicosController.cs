@@ -277,6 +277,7 @@ namespace MediCore.Controllers
             }
         }
 
+        [AdminActionFilter]
         [HttpGet]
         public ActionResult Delete(int id)
         {
@@ -301,6 +302,7 @@ namespace MediCore.Controllers
             }
         }
 
+        [AdminActionFilter]
         [HttpPost, ActionName("Delete")]
         [ValidateAntiForgeryToken]
         public ActionResult DeleteConfirmed(int id)

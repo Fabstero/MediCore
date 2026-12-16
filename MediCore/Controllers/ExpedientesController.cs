@@ -123,6 +123,12 @@ namespace MediCore.Controllers
                         return RedirectToAction("Index");
                     }
 
+                    if (!DoctorTieneAccesoAPaciente(db, expediente.id_paciente))
+                    {
+                        TempData["Error"] = "No tiene permisos para consultar este expediente.";
+                        return RedirectToAction("Index");
+                    }
+
                     _utilitario.RegistrarEvento(
                         ControladorNombre,
                         "Details",
@@ -192,6 +198,12 @@ namespace MediCore.Controllers
                         return RedirectToAction("Index");
                     }
 
+                    if (!DoctorTieneAccesoAPaciente(db, expediente.id_paciente))
+                    {
+                        TempData["Error"] = "No tiene permisos para editar este expediente.";
+                        return RedirectToAction("Index");
+                    }
+
                     var model = new ExpedienteEditModel
                     {
                         IdExpediente   = expediente.id_expediente,
@@ -233,6 +245,12 @@ namespace MediCore.Controllers
                         return RedirectToAction("Index");
                     }
 
+                    if (!DoctorTieneAccesoAPaciente(db, expediente.id_paciente))
+                    {
+                        TempData["Error"] = "No tiene permisos para modificar este expediente.";
+                        return RedirectToAction("Index");
+                    }
+
                     expediente.tipo_sangre = model.TipoSangre;
                     expediente.alergias    = model.Alergias;
                     expediente.antecedentes = model.Antecedentes;
@@ -256,6 +274,15 @@ namespace MediCore.Controllers
                 TempData["Error"] = "Ocurrió un error al actualizar el expediente.";
                 return View(model);
             }
+        }
+
+        private bool DoctorTieneAccesoAPaciente(MediCoreEntities db, int idPaciente)
+        {
+            if (!_utilitario.EsDoctor())
+                return true;
+
+            var idDoctor = _utilitario.ObtenerIdDoctor();
+            return idDoctor.HasValue && db.Citas.Any(c => c.id_doctor == idDoctor.Value && c.id_paciente == idPaciente);
         }
     }
 }
