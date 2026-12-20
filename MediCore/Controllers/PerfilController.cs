@@ -138,7 +138,7 @@ namespace MediCore.Controllers
                     return View("Index", perfilModel);
                 }
 
-                if (!string.Equals(usuario.Contrasenna, model.ContrasennaActual, StringComparison.Ordinal))
+                if (!_utilitario.VerificarContrasenna(model.ContrasennaActual, usuario.Contrasenna))
                 {
                     ModelState.AddModelError("ContrasennaActual", "La contraseña actual es incorrecta.");
                     return View("Index", perfilModel);
@@ -152,7 +152,7 @@ namespace MediCore.Controllers
 
                 try
                 {
-                    usuario.Contrasenna = model.ContrasennaNueva;
+                    usuario.Contrasenna = _utilitario.HashContrasenna(model.ContrasennaNueva);
                     usuario.FechaExpiracionTemp = null;
 
                     db.Entry(usuario).State = EntityState.Modified;

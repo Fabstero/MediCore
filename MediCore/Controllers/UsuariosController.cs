@@ -214,7 +214,8 @@ namespace MediCore.Controllers
 
                 try
                 {
-                    string contrasenna = GenerarContrasennaTemporal();
+                    string contrasenna = _utilitarioService.GenerarContrasennaTemporal();
+                    string contrasennaHash = _utilitarioService.HashContrasenna(contrasenna);
                     DateTime expiracion = DateTime.Now.AddHours(24);
 
                     if (rol == "DOCTOR")
@@ -223,7 +224,7 @@ namespace MediCore.Controllers
                             model.Nombre.Trim(), cedula,
                             model.CodigoColegiado.Trim(), correo,
                             string.IsNullOrWhiteSpace(model.Telefono) ? null : model.Telefono.Trim(),
-                            model.IdEspecialidad.Value, contrasenna).FirstOrDefault() ?? -1;
+                            model.IdEspecialidad.Value, contrasennaHash).FirstOrDefault() ?? -1;
 
                         if (resultado != 0)
                         {
@@ -239,7 +240,7 @@ namespace MediCore.Controllers
                     {
                         db.sp_RegistrarUsuario(model.Nombre.Trim(), cedula, model.FechaNacimiento,
                             string.IsNullOrWhiteSpace(model.Telefono) ? "" : model.Telefono.Trim(),
-                            correo, contrasenna, model.IdRol);
+                            correo, contrasennaHash, model.IdRol);
                     }
 
                     var nuevoUsuario = db.tbUsuario.FirstOrDefault(u => u.Correo == correo);
@@ -274,13 +275,6 @@ namespace MediCore.Controllers
                     return View(model);
                 }
             }
-        }
-
-        private static string GenerarContrasennaTemporal()
-        {
-            const string chars = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghjkmnpqrstuvwxyz23456789";
-            var rng = new Random();
-            return new string(Enumerable.Range(0, 8).Select(_ => chars[rng.Next(chars.Length)]).ToArray());
         }
 
         private List<RolItem> ObtenerRoles(MediCoreEntities db)

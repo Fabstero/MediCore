@@ -125,7 +125,8 @@ namespace MediCore.Controllers
 
                 try
                 {
-                    string contrasenna = GenerarContrasennaTemporal();
+                    string contrasenna = _utilitario.GenerarContrasennaTemporal();
+                    string contrasennaHash = _utilitario.HashContrasenna(contrasenna);
 
                     int resultado = db.spRegistrarDoctor(
                         model.NombreCompleto.Trim(),
@@ -134,7 +135,7 @@ namespace MediCore.Controllers
                         model.Correo.Trim(),
                         string.IsNullOrWhiteSpace(model.Telefono) ? null : model.Telefono.Trim(),
                         model.IdEspecialidad,
-                        contrasenna).FirstOrDefault() ?? -1;
+                        contrasennaHash).FirstOrDefault() ?? -1;
 
                     switch (resultado)
                     {
@@ -358,25 +359,5 @@ namespace MediCore.Controllers
 
             ViewBag.Especialidades = new SelectList(especialidades, "id_especialidad", "nombre", seleccionado);
         }
-
-        private static readonly Random RandomGenerator = new Random();
-
-        private string GenerarContrasennaTemporal()
-        {
-            const string caracteres = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789";
-            var chars = new char[8];
-
-            lock (RandomGenerator)
-            {
-                for (int i = 0; i < chars.Length; i++)
-                {
-                    chars[i] = caracteres[RandomGenerator.Next(caracteres.Length)];
-                }
-            }
-
-            return new string(chars);
-        }
-
-        
     }
 }
