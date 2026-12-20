@@ -119,8 +119,10 @@ namespace MediCore.Controllers
                         return View(model);
                     }
 
-                    var idRolRecepcionista = db.Database.SqlQuery<int>(
-                        "SELECT id_rol FROM dbo.tbRol WHERE nombre_rol = 'RECEPCIONISTA'").FirstOrDefault();
+                    var idRolRecepcionista = db.tbRol
+                        .Where(r => r.nombre_rol == "RECEPCIONISTA")
+                        .Select(r => r.id_rol)
+                        .FirstOrDefault();
 
                     var contrasennaHash = _utilitario.HashContrasenna(model.Contrasenna);
                     db.sp_RegistrarUsuario(model.Nombre, cedulaLimpia, model.FechaNacimiento, model.Telefono, correoLimpio, contrasennaHash, idRolRecepcionista);

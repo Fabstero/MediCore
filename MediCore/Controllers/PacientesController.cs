@@ -40,8 +40,8 @@ namespace MediCore.Controllers
                         query = query.Where(p => p.estado == estado);
                     }
 
-                    var idDoctorSesion = Session["IdDoctor"] as int?;
-                    var esDoctorRol = (Session["NombreRol"] as string ?? "").ToUpper() == "DOCTOR";
+                    var idDoctorSesion = _utilitario.ObtenerIdDoctor();
+                    var esDoctorRol = _utilitario.EsDoctor();
                     if (esDoctorRol && idDoctorSesion.HasValue)
                     {
                         var idsPacientes = db.Citas

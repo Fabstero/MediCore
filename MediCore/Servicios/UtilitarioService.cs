@@ -143,8 +143,10 @@ namespace MediCore.Servicios
 
             try
             {
-                return db.Database.SqlQuery<string>(
-                    "SELECT nombre_rol FROM dbo.tbRol WHERE id_rol = @p0", idRol.Value).FirstOrDefault();
+                return db.tbRol
+                    .Where(r => r.id_rol == idRol.Value)
+                    .Select(r => r.nombre_rol)
+                    .FirstOrDefault();
             }
             catch
             {

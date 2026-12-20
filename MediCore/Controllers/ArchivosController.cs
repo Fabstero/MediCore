@@ -88,7 +88,10 @@ namespace MediCore.Controllers
                         System.IO.File.Delete(rutaFisica);
                 }
             }
-            catch { }
+            catch (Exception ex)
+            {
+                _utilitario.RegistrarErrorBitacora(ex, NombreControlador, "EliminarArchivoDeDisco");
+            }
         }
 
         public ActionResult Index(string buscar = "", string estado = "")

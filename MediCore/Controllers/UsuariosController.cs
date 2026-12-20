@@ -286,8 +286,14 @@ namespace MediCore.Controllers
         {
             try
             {
-                return db.Database.SqlQuery<RolItem>(
-                    "SELECT id_rol AS IdRol, nombre_rol AS NombreRol FROM dbo.tbRol ORDER BY nombre_rol").ToList();
+                return db.tbRol
+                    .OrderBy(r => r.nombre_rol)
+                    .Select(r => new RolItem
+                    {
+                        IdRol = r.id_rol,
+                        NombreRol = r.nombre_rol
+                    })
+                    .ToList();
             }
             catch (Exception ex)
             {
