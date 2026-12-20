@@ -54,17 +54,29 @@
                 <div class="col-md-6 mb-3">
                     <small class="text-muted">Estado</small>
                     <div class="mt-1">
-                        @if (Model.Estado == "PENDIENTE")
+                        @switch (Model.Estado?.ToUpper())
                         {
-                            <span class="badge-status pending"><i class="bi bi-hourglass-split"></i>Pendiente</span>
-                        }
-                        else if (Model.Estado == "ATENDIDA")
-                        {
-                            <span class="badge-status done"><i class="bi bi-check-circle"></i>Atendida</span>
-                        }
-                        else
-                        {
-                            <span class="badge-status canceled"><i class="bi bi-slash-circle"></i>Cancelada</span>
+                            case "PENDIENTE":
+                                <span class="badge-status pending"><i class="bi bi-hourglass-split"></i>Pendiente</span>
+                                break;
+                            case "PROGRAMADA":
+                                <span class="badge-status programmed"><i class="bi bi-calendar-check"></i>Programada</span>
+                                break;
+                            case "CONFIRMADA":
+                                <span class="badge-status confirmed"><i class="bi bi-check2-circle"></i>Confirmada</span>
+                                break;
+                            case "SOLICITUD":
+                                <span class="badge-status solicitud"><i class="bi bi-calendar-plus"></i>Seguimiento pendiente</span>
+                                break;
+                            case "ATENDIDA":
+                                <span class="badge-status done"><i class="bi bi-check-circle"></i>Atendida</span>
+                                break;
+                            case "CANCELADA":
+                                <span class="badge-status canceled"><i class="bi bi-slash-circle"></i>Cancelada</span>
+                                break;
+                            default:
+                                <span class="badge-status pending"><i class="bi bi-circle"></i>@(Model.Estado ?? "—")</span>
+                                break;
                         }
                     </div>
                 </div>

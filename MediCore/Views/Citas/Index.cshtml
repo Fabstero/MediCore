@@ -75,10 +75,12 @@
                         <label class="form-label">Estado</label>
                         <select name="estado" class="form-select">
                             <option value="">Todos</option>
-                            <option value="PENDIENTE">Pendiente</option>
-                            <option value="SOLICITUD">Seguimiento pendiente</option>
-                            <option value="ATENDIDA">Atendida</option>
-                            <option value="CANCELADA">Cancelada</option>
+                            <option value="PENDIENTE" @(ViewBag.FiltroEstado == "PENDIENTE" ? "selected" : "")>Pendiente</option>
+                            <option value="PROGRAMADA" @(ViewBag.FiltroEstado == "PROGRAMADA" ? "selected" : "")>Programada</option>
+                            <option value="CONFIRMADA" @(ViewBag.FiltroEstado == "CONFIRMADA" ? "selected" : "")>Confirmada</option>
+                            <option value="SOLICITUD" @(ViewBag.FiltroEstado == "SOLICITUD" ? "selected" : "")>Seguimiento pendiente</option>
+                            <option value="ATENDIDA" @(ViewBag.FiltroEstado == "ATENDIDA" ? "selected" : "")>Atendida</option>
+                            <option value="CANCELADA" @(ViewBag.FiltroEstado == "CANCELADA" ? "selected" : "")>Cancelada</option>
                         </select>
                     </div>
                     <div class="col-12 col-md-2">
@@ -149,24 +151,30 @@
                                         <span class="badge-status @badgeClass"><i class="bi @badgeIcon"></i>@badgeText</span>
                                     </td>
                                     <td class="text-end">
-                                        @if (item.Estado == "PENDIENTE" || item.Estado == "PROGRAMADA")
+                                        @if (item.Estado == "PENDIENTE" || item.Estado == "PROGRAMADA" || item.Estado == "CONFIRMADA")
                                         {
                                             <a href="@Url.Action("Details", "Citas", new { id = item.IdCita })" class="btn btn-action btn-light-secondary" title="Ver detalle">
                                                 <i class="bi bi-eye"></i>
                                             </a>
+                                            if (!esDoctor)
+                                            {
                                             <a href="@Url.Action("Edit", "Citas", new { id = item.IdCita })" class="btn btn-action btn-light-primary" title="Editar">
                                                 <i class="bi bi-pencil-square"></i>
                                             </a>
+                                            }
                                             if (esAdmin || esDoctor)
                                             {
                                             <a href="@Url.Action("Atender", "Citas", new { id = item.IdCita })" class="btn btn-action btn-light-success" title="Atender">
                                                 <i class="bi bi-heart-fill"></i>
                                             </a>
                                             }
+                                            if (!esDoctor)
+                                            {
                                             <a href="@Url.Action("Cancelar", "Citas", new { id = item.IdCita })" class="btn btn-action btn-light-danger btn-confirmar-cancelar" title="Cancelar"
                                                data-cita-id="@item.IdCita">
                                                 <i class="bi bi-x-circle"></i>
                                             </a>
+                                            }
                                         }
                                         else if (item.Estado == "SOLICITUD")
                                         {
@@ -185,12 +193,6 @@
                                             <a href="@Url.Action("Details", "Citas", new { id = item.IdCita })" class="btn btn-action btn-light-secondary" title="Ver">
                                                 <i class="bi bi-eye"></i>
                                             </a>
-                                            if (esAdmin || esDoctor)
-                                            {
-                                            <a href="@Url.Action("Index", "Expedientes", new { idCita = item.IdCita })" class="btn btn-action btn-light-primary" title="Ver expediente">
-                                                <i class="bi bi-folder2-open"></i>
-                                            </a>
-                                            }
                                         }
                                         else
                                         {

@@ -95,7 +95,7 @@ namespace MediCore.Controllers
         public ActionResult Create()
         {
             ViewBag.ActiveMenu = "Pacientes";
-            if ((Session["NombreRol"] as string ?? "").ToUpper() == "DOCTOR")
+            if (_utilitario.EsDoctor())
             {
                 TempData["Error"] = "No tiene permisos para registrar pacientes.";
                 return RedirectToAction("Index");
@@ -108,6 +108,11 @@ namespace MediCore.Controllers
         public async Task<ActionResult> Create(PacienteFormModel model)
         {
             ViewBag.ActiveMenu = "Pacientes";
+            if (_utilitario.EsDoctor())
+            {
+                TempData["Error"] = "No tiene permisos para registrar pacientes.";
+                return RedirectToAction("Index");
+            }
 
             using (var db = new MediCoreEntities())
             {
@@ -176,6 +181,11 @@ namespace MediCore.Controllers
         public ActionResult Edit(int id)
         {
             ViewBag.ActiveMenu = "Pacientes";
+            if (_utilitario.EsDoctor())
+            {
+                TempData["Error"] = "No tiene permisos para editar pacientes.";
+                return RedirectToAction("Index");
+            }
 
             using (var db = new MediCoreEntities())
             {
@@ -213,6 +223,11 @@ namespace MediCore.Controllers
         public ActionResult Edit(PacienteFormModel model)
         {
             ViewBag.ActiveMenu = "Pacientes";
+            if (_utilitario.EsDoctor())
+            {
+                TempData["Error"] = "No tiene permisos para editar pacientes.";
+                return RedirectToAction("Index");
+            }
 
             using (var db = new MediCoreEntities())
             {

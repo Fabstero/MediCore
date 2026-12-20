@@ -61,24 +61,35 @@
                     </div>
 
 
+                    @{
+                        bool esDoctor = (Session["NombreRol"] as string ?? "").ToUpper() == "DOCTOR";
+                    }
                     <div class="col-md-6 mb-3">
                         <label class="form-label fw-bold">Estado</label>
-                        @Html.DropDownListFor(
-                            m => m.Estado,
-                            new SelectList(
-                                new[]
-                                {
-                                    new { Value = "ACTIVO", Text = "ACTIVO" },
-                                    new { Value = "INACTIVO", Text = "INACTIVO" }
-                                },
-                                "Value",
-                                "Text",
-                                Model.Estado
-                            ),
-                            "-- Seleccione un estado --",
-                            new { @class = "form-select" }
-                        )
-                        @Html.ValidationMessageFor(m => m.Estado, "", new { @class = "text-danger small" })
+                        @if (esDoctor)
+                        {
+                            @Html.HiddenFor(m => m.Estado)
+                            <input type="text" class="form-control" value="@Model.Estado" readonly />
+                        }
+                        else
+                        {
+                            @Html.DropDownListFor(
+                                m => m.Estado,
+                                new SelectList(
+                                    new[]
+                                    {
+                                        new { Value = "ACTIVO", Text = "ACTIVO" },
+                                        new { Value = "INACTIVO", Text = "INACTIVO" }
+                                    },
+                                    "Value",
+                                    "Text",
+                                    Model.Estado
+                                ),
+                                "-- Seleccione un estado --",
+                                new { @class = "form-select" }
+                            )
+                            @Html.ValidationMessageFor(m => m.Estado, "", new { @class = "text-danger small" })
+                        }
                     </div>
                 </div>
 

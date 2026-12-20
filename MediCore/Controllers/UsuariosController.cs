@@ -128,7 +128,12 @@ namespace MediCore.Controllers
                             nombreRolAsignado, usuario.Nombre, usuario.Consecutivo)
                     );
 
-                    TempData["Success"] = string.Format("Rol actualizado correctamente para {0}.", usuario.Nombre);
+                    bool esRolDoctorSinPerfil = string.Equals(nombreRolAsignado, "DOCTOR", StringComparison.OrdinalIgnoreCase)
+                        && !db.Doctores.Any(d => d.id_usuario == usuario.Consecutivo);
+
+                    TempData["Success"] = esRolDoctorSinPerfil
+                        ? string.Format("Rol actualizado a DOCTOR para {0}. Recuerde registrar su perfil médico (especialidad y código colegiado) en el módulo Doctores para que aparezca en Citas.", usuario.Nombre)
+                        : string.Format("Rol actualizado correctamente para {0}.", usuario.Nombre);
                 }
                 catch (Exception ex)
                 {
