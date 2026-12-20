@@ -185,12 +185,6 @@
                                             <a href="@Url.Action("Details", "Citas", new { id = item.IdCita })" class="btn btn-action btn-light-secondary" title="Ver">
                                                 <i class="bi bi-eye"></i>
                                             </a>
-                                            if (esAdmin || esDoctor)
-                                            {
-                                            <a href="@Url.Action("Index", "Expedientes", new { idCita = item.IdCita })" class="btn btn-action btn-light-primary" title="Ver expediente">
-                                                <i class="bi bi-folder2-open"></i>
-                                            </a>
-                                            }
                                         }
                                         else
                                         {
