@@ -3,7 +3,7 @@ $(document).ready(function () {
     function actualizarResumenJornada() {
         var inicio = $("#HoraInicio").val();
         var fin = $("#HoraFin").val();
-        var duracion = parseInt($("#DuracionCita").val(), 10) || 30;
+        var duracion = 30;
         var $resumen = $("#ResumenJornada");
         if (!$resumen.length) return;
 
@@ -20,7 +20,7 @@ $(document).ready(function () {
         var citasPorDia = Math.floor(mins / duracion);
         var textoHoras = resto > 0 ? (horas + " h " + resto + " min") : (horas + " horas");
 
-        $resumen.text("Jornada laboral: " + textoHoras + " · Espacio aproximado para " + citasPorDia + " citas por día (" + duracion + " min c/u).");
+        $resumen.text("Jornada laboral: " + textoHoras + " · Permite aproximadamente " + citasPorDia + " citas de 30 minutos por día.");
     }
 
     $(".btn-preset-jornada").click(function () {

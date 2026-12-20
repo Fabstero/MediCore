@@ -161,20 +161,6 @@
 
                         </div>
 
-                        <div class="form-group mb-3">
-                            @Html.LabelFor(m => m.DuracionCita, new { @class = "form-label" })
-                            <select id="DuracionCita" name="DuracionCita" class="form-select">
-                                <option value="30" @(Model.DuracionCita == 30 ? "selected" : "")>30 minutos</option>
-                                <option value="45" @(Model.DuracionCita == 45 ? "selected" : "")>45 minutos</option>
-                                <option value="60" @(Model.DuracionCita == 60 ? "selected" : "")>60 minutos</option>
-                                @if (Model.DuracionCita != 30 && Model.DuracionCita != 45 && Model.DuracionCita != 60 && Model.DuracionCita >= 15)
-                                {
-                                    <option value="@Model.DuracionCita" selected>@Model.DuracionCita minutos</option>
-                                }
-                            </select>
-                            @Html.ValidationMessageFor(m => m.DuracionCita, "", new { @class = "text-danger small" })
-                        </div>
-
                         <div class="mb-3">
                             <small id="ResumenJornada" class="text-muted fw-semibold"></small>
                         </div>

@@ -41,9 +41,16 @@
                             <label class="form-label">Hora de fin</label>
                             <p class="fw-semibold mb-0">@Model.hora_fin.ToString(@"hh\:mm")</p>
                         </div>
+                        @{
+                            var durJornada = Model.hora_fin - Model.hora_inicio;
+                            var citasEstimadas = (int)(durJornada.TotalMinutes / (Model.duracion_cita_min > 0 ? Model.duracion_cita_min : 30));
+                            var textoJornada = durJornada.Minutes > 0
+                                ? string.Format("{0} h {1} min", (int)durJornada.TotalHours, durJornada.Minutes)
+                                : string.Format("{0} horas", (int)durJornada.TotalHours);
+                        }
                         <div class="col-12 col-md-6 mb-3">
-                            <label class="form-label">Duración de la cita</label>
-                            <p class="fw-semibold mb-0">@Model.duracion_cita_min minutos</p>
+                            <label class="form-label">Jornada laboral</label>
+                            <p class="fw-semibold mb-0">@textoJornada (aprox. @citasEstimadas citas de 30 min)</p>
                         </div>
                         <div class="col-12 col-md-6 mb-3">
                             <label class="form-label">Estado</label>

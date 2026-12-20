@@ -91,7 +91,7 @@
                         </div>
 
                         <div class="row">
-                            <div class="col-12 col-md-4">
+                            <div class="col-12 col-md-6">
                                 <div class="form-group mb-3">
                                     @Html.LabelFor(m => m.HoraInicio, new { @class = "form-label fw-semibold" })
                                     @Html.TextBoxFor(
@@ -102,7 +102,7 @@
                                 </div>
                             </div>
 
-                            <div class="col-12 col-md-4">
+                            <div class="col-12 col-md-6">
                                 <div class="form-group mb-3">
                                     @Html.LabelFor(m => m.HoraFin, new { @class = "form-label fw-semibold" })
                                     @Html.TextBoxFor(
@@ -110,18 +110,6 @@
                                         "{0:hh\\:mm}",
                                         new { @class = "form-control", type = "time", id = "HoraFin" })
                                     @Html.ValidationMessageFor(m => m.HoraFin, "", new { @class = "text-danger small" })
-                                </div>
-                            </div>
-
-                            <div class="col-12 col-md-4">
-                                <div class="form-group mb-3">
-                                    @Html.LabelFor(m => m.DuracionCita, new { @class = "form-label fw-semibold" })
-                                    <select id="DuracionCita" name="DuracionCita" class="form-select">
-                                        <option value="30" @(Model.DuracionCita == 30 ? "selected" : "")>30 minutos</option>
-                                        <option value="45" @(Model.DuracionCita == 45 ? "selected" : "")>45 minutos</option>
-                                        <option value="60" @(Model.DuracionCita == 60 ? "selected" : "")>60 minutos</option>
-                                    </select>
-                                    @Html.ValidationMessageFor(m => m.DuracionCita, "", new { @class = "text-danger small" })
                                 </div>
                             </div>
                         </div>
