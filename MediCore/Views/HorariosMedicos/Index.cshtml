@@ -1,4 +1,4 @@
-﻿@model IEnumerable<MediCore.Models.HorarioListaModel>
+@model IEnumerable<MediCore.Models.HorarioListaModel>
 @{
     ViewBag.Title = "Horarios Médicos";
     ViewBag.ActiveMenu = "Horarios";
@@ -98,7 +98,7 @@
                             <th>Día</th>
                             <th>Hora inicio</th>
                             <th>Hora fin</th>
-                            <th>Duración (min)</th>
+                            <th>Jornada</th>
                             <th>Estado</th>
                             @if (esAdmin)
                             {
@@ -111,13 +111,17 @@
                         {
                             foreach (var item in Model)
                             {
+                                var durJornada = item.HoraFin - item.HoraInicio;
+                                var textoJornada = durJornada.Minutes > 0
+                                    ? string.Format("{0} h {1} min", (int)durJornada.TotalHours, durJornada.Minutes)
+                                    : string.Format("{0} h", (int)durJornada.TotalHours);
                                 <tr>
                                     <td>@item.IdHorario</td>
                                     <td class="fw-semibold">@item.NombreDoctor</td>
                                     <td>@item.NombreDia</td>
                                     <td>@item.HoraInicio.ToString(@"hh\:mm")</td>
                                     <td>@item.HoraFin.ToString(@"hh\:mm")</td>
-                                    <td>@item.DuracionCitaMin min</td>
+                                    <td>@textoJornada</td>
                                     <td>
                                         @if (item.Estado == "ACTIVO")
                                         {
