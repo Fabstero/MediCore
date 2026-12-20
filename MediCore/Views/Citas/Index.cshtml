@@ -63,29 +63,31 @@
             @using (Html.BeginForm("Index", "Citas", FormMethod.Get))
             {
                 <div class="row g-2 align-items-end">
-                    <div class="col-12 col-md-3">
+                    <div class="col-12 @(esDoctor ? "col-md-4" : "col-md-3")">
                         <label class="form-label">Paciente</label>
                         @Html.DropDownList("idPaciente", (IEnumerable<SelectListItem>)ViewBag.Pacientes, "Todos", new { @class = "form-select" })
                     </div>
+                    @if (!esDoctor)
+                    {
                     <div class="col-12 col-md-3">
                         <label class="form-label">Doctor</label>
                         @Html.DropDownList("idDoctor", (IEnumerable<SelectListItem>)ViewBag.Doctores, "Todos", new { @class = "form-select" })
                     </div>
-                    <div class="col-12 col-md-2">
+                    }
+                    <div class="col-12 @(esDoctor ? "col-md-3" : "col-md-2")">
                         <label class="form-label">Estado</label>
                         <select name="estado" class="form-select">
                             <option value="">Todos</option>
                             <option value="PENDIENTE" @(ViewBag.FiltroEstado == "PENDIENTE" ? "selected" : "")>Pendiente</option>
-                            <option value="PROGRAMADA" @(ViewBag.FiltroEstado == "PROGRAMADA" ? "selected" : "")>Programada</option>
                             <option value="CONFIRMADA" @(ViewBag.FiltroEstado == "CONFIRMADA" ? "selected" : "")>Confirmada</option>
                             <option value="SOLICITUD" @(ViewBag.FiltroEstado == "SOLICITUD" ? "selected" : "")>Seguimiento pendiente</option>
                             <option value="ATENDIDA" @(ViewBag.FiltroEstado == "ATENDIDA" ? "selected" : "")>Atendida</option>
                             <option value="CANCELADA" @(ViewBag.FiltroEstado == "CANCELADA" ? "selected" : "")>Cancelada</option>
                         </select>
                     </div>
-                    <div class="col-12 col-md-2">
+                    <div class="col-12 @(esDoctor ? "col-md-3" : "col-md-2")">
                         <label class="form-label">Fecha</label>
-                        <input type="date" name="fecha" class="form-control" />
+                        <input type="date" name="fecha" class="form-control" value="@(ViewBag.FiltroFecha != null ? ((DateTime)ViewBag.FiltroFecha).ToString("yyyy-MM-dd") : "")" />
                     </div>
                     <div class="col-12 col-md-2 d-grid">
                         <button type="submit" class="btn btn-light-secondary">
@@ -133,6 +135,7 @@
                                             switch (item.Estado?.ToUpper())
                                             {
                                                 case "PENDIENTE":
+                                                case "PROGRAMADA":
                                                     badgeClass = "pending"; badgeIcon = "bi-hourglass-split"; badgeText = "Pendiente"; break;
                                                 case "ATENDIDA":
                                                     badgeClass = "done"; badgeIcon = "bi-check-circle-fill"; badgeText = "Atendida"; break;
@@ -140,8 +143,6 @@
                                                     badgeClass = "canceled"; badgeIcon = "bi-slash-circle"; badgeText = "Cancelada"; break;
                                                 case "CONFIRMADA":
                                                     badgeClass = "confirmed"; badgeIcon = "bi-check2-circle"; badgeText = "Confirmada"; break;
-                                                case "PROGRAMADA":
-                                                    badgeClass = "programmed"; badgeIcon = "bi-calendar-check"; badgeText = "Programada"; break;
                                                 case "SOLICITUD":
                                                     badgeClass = "solicitud"; badgeIcon = "bi-calendar-plus"; badgeText = "Seguimiento pendiente"; break;
                                                 default:
@@ -161,6 +162,18 @@
                                             <a href="@Url.Action("Edit", "Citas", new { id = item.IdCita })" class="btn btn-action btn-light-primary" title="Editar">
                                                 <i class="bi bi-pencil-square"></i>
                                             </a>
+                                            var siguienteEstado = item.Estado == "CONFIRMADA" ? "PENDIENTE" : "CONFIRMADA";
+                                            using (Html.BeginForm("CambiarEstado", "Citas", FormMethod.Post, new { @class = "d-inline" }))
+                                            {
+                                                @Html.AntiForgeryToken()
+                                                <input type="hidden" name="id" value="@item.IdCita" />
+                                                <input type="hidden" name="nuevoEstado" value="@siguienteEstado" />
+                                                <button type="submit"
+                                                        class="btn btn-action @(siguienteEstado == "CONFIRMADA" ? "btn-light-info" : "btn-light-warning")"
+                                                        title="@(siguienteEstado == "CONFIRMADA" ? "Confirmar cita" : "Marcar como pendiente")">
+                                                    <i class="bi @(siguienteEstado == "CONFIRMADA" ? "bi-check2-circle" : "bi-arrow-counterclockwise")"></i>
+                                                </button>
+                                            }
                                             }
                                             if (esAdmin || esDoctor)
                                             {

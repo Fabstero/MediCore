@@ -58,16 +58,23 @@
                 </div>
 
                 <div class="row">
-                    <div class="col-md-6 mb-3">
+                    <div class="col-md-4 mb-3">
                         <label>Hora Disponible</label>
                         <select name="Hora" id="Hora" class="form-select">
                             <option value="">-- Seleccione una hora --</option>
                         </select>
                         @Html.ValidationMessageFor(m => m.Hora, "", new { @class = "text-danger small" })
                     </div>
-                    <div class="col-md-6 mb-3">
+                    <div class="col-md-4 mb-3">
                         @Html.LabelFor(m => m.DuracionMinutos)
                         @Html.TextBoxFor(m => m.DuracionMinutos, new { @class = "form-control", @readonly = "readonly", id = "Duracion" })
+                    </div>
+                    <div class="col-md-4 mb-3">
+                        <label class="form-label" for="Estado">Estado</label>
+                        <select name="Estado" id="Estado" class="form-select">
+                            <option value="PENDIENTE" @(Model.Estado == "PENDIENTE" || Model.Estado == "PROGRAMADA" ? "selected" : "")>Pendiente</option>
+                            <option value="CONFIRMADA" @(Model.Estado == "CONFIRMADA" ? "selected" : "")>Confirmada</option>
+                        </select>
                     </div>
                 </div>
 

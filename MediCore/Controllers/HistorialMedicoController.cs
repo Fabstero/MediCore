@@ -79,9 +79,22 @@ namespace MediCore.Controllers
                             DbFunctions.TruncateTime(fechaHasta.Value));
                     }
 
+                    IQueryable<Pacientes> pacientesQuery = db.Pacientes.Where(p => p.estado == "ACTIVO");
+                    if (esDoctorRol && idDoctorSesion.HasValue)
+                    {
+                        var idsPacientesDoctor = db.Citas
+                            .Where(c => c.id_doctor == idDoctorSesion.Value)
+                            .Select(c => c.id_paciente)
+                            .Union(db.HistorialMedico
+                                .Where(h => h.id_doctor == idDoctorSesion.Value)
+                                .Select(h => h.Expedientes.id_paciente))
+                            .Distinct();
+
+                        pacientesQuery = pacientesQuery.Where(p => idsPacientesDoctor.Contains(p.id_paciente));
+                    }
+
                     ViewBag.Pacientes = new SelectList(
-                        db.Pacientes
-                            .Where(p => p.estado == "ACTIVO")
+                        pacientesQuery
                             .OrderBy(p => p.nombre_completo)
                             .ToList(),
                         "id_paciente",

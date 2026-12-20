@@ -55,21 +55,32 @@ namespace MediCore.Controllers
                         DbFunctions.TruncateTime(fecha.Value));
                 }
 
-                var idDoctorSesion = Session["IdDoctor"] as int?;
-                var esDoctorRol = (Session["NombreRol"] as string ?? "").ToUpper() == "DOCTOR";
+                var idDoctorSesion = _utilitarioService.ObtenerIdDoctor();
+                var esDoctorRol = _utilitarioService.EsDoctor();
                 if (esDoctorRol && idDoctorSesion.HasValue)
                     citas = citas.Where(c => c.id_doctor == idDoctorSesion.Value);
                 ViewBag.EsDoctor = esDoctorRol;
 
-                var pacientes = db.Pacientes
-    .Where(p => p.estado == "ACTIVO")
-    .OrderBy(p => p.nombre_completo)
-    .Select(p => new SelectListItem
-    {
-        Value = p.id_paciente.ToString(),
-        Text = p.nombre_completo
-    })
-    .ToList();
+                IQueryable<Pacientes> pacientesQuery = db.Pacientes.Where(p => p.estado == "ACTIVO");
+                if (esDoctorRol && idDoctorSesion.HasValue)
+                {
+                    var idsPacientesDoctor = db.Citas
+                        .Where(c => c.id_doctor == idDoctorSesion.Value)
+                        .Select(c => c.id_paciente)
+                        .Distinct();
+
+                    pacientesQuery = pacientesQuery.Where(p => idsPacientesDoctor.Contains(p.id_paciente));
+                }
+
+                var pacientes = pacientesQuery
+                    .OrderBy(p => p.nombre_completo)
+                    .Select(p => new SelectListItem
+                    {
+                        Value = p.id_paciente.ToString(),
+                        Text = p.nombre_completo,
+                        Selected = idPaciente.HasValue && p.id_paciente == idPaciente.Value
+                    })
+                    .ToList();
 
                 var doctores = db.Doctores
                     .Where(d => d.estado == "ACTIVO")
@@ -77,12 +88,17 @@ namespace MediCore.Controllers
                     .Select(d => new SelectListItem
                     {
                         Value = d.id_doctor.ToString(),
-                        Text = d.nombre_completo
+                        Text = d.nombre_completo,
+                        Selected = idDoctor.HasValue && d.id_doctor == idDoctor.Value
                     })
                     .ToList();
 
                 ViewBag.Pacientes = pacientes;
                 ViewBag.Doctores = doctores;
+                ViewBag.FiltroPaciente = idPaciente;
+                ViewBag.FiltroDoctor = idDoctor;
+                ViewBag.FiltroEstado = estado;
+                ViewBag.FiltroFecha = fecha;
 
                 return View(
                     citas
@@ -145,9 +161,9 @@ namespace MediCore.Controllers
                         return RedirectToAction("Index");
                     }
 
-                    if (cita.estado != "PENDIENTE")
+                    if (cita.estado != "PENDIENTE" && cita.estado != "CONFIRMADA" && cita.estado != "PROGRAMADA")
                     {
-                        TempData["Error"] = "Solo se pueden editar las citas pendientes.";
+                        TempData["Error"] = "Solo se pueden editar citas pendientes o confirmadas.";
                         return RedirectToAction("Index");
                     }
 
@@ -161,7 +177,7 @@ namespace MediCore.Controllers
                         Hora = cita.fecha_cita.TimeOfDay,
                         DuracionMinutos = cita.duracion_min,
                         Motivo = cita.motivo,
-                        Estado = cita.estado
+                        Estado = cita.estado == "PROGRAMADA" ? "PENDIENTE" : cita.estado
                     };
 
                     CargarCombos(db, model);
@@ -259,9 +275,9 @@ namespace MediCore.Controllers
                         return RedirectToAction("Index");
                     }
 
-                    if (cita.estado != "PENDIENTE")
+                    if (cita.estado != "PENDIENTE" && cita.estado != "CONFIRMADA" && cita.estado != "PROGRAMADA")
                     {
-                        TempData["Error"] = "Solo se pueden editar las citas pendientes.";
+                        TempData["Error"] = "Solo se pueden editar citas pendientes o confirmadas.";
                         return RedirectToAction("Index");
                     }
 
@@ -299,9 +315,15 @@ namespace MediCore.Controllers
                     cita.duracion_min = horario.duracion_cita_min;
                     cita.motivo = model.Motivo;
 
+                    var estadoSolicitado = (model.Estado ?? "").Trim().ToUpper();
+                    if (estadoSolicitado == "PENDIENTE" || estadoSolicitado == "CONFIRMADA")
+                    {
+                        cita.estado = estadoSolicitado;
+                    }
+
                     db.SaveChanges();
 
-                    _utilitarioService.RegistrarEvento(NombreControlador, "Edit GET", $"Edición de la cita #{model.IdCita}.");
+                    _utilitarioService.RegistrarEvento(NombreControlador, "Edit POST", $"Edición de la cita #{model.IdCita} (estado: {cita.estado}).");
 
                     bool correoEnviado = await _emailService.EnviarReprogramacion(
                         cita.Pacientes.correo,
@@ -412,21 +434,18 @@ namespace MediCore.Controllers
                     int diaSemana = (int)fecha.DayOfWeek;
                     diaSemana = (diaSemana == 0) ? 7 : diaSemana;
 
-                    var horario = db.HorariosMedicos.FirstOrDefault(h =>
-                        h.id_doctor == idDoctor &&
-                        h.dia_semana == diaSemana &&
-                        h.estado == "ACTIVO");
+                    var horarios = db.HorariosMedicos
+                        .Where(h =>
+                            h.id_doctor == idDoctor &&
+                            h.dia_semana == diaSemana &&
+                            h.estado == "ACTIVO")
+                        .OrderBy(h => h.hora_inicio)
+                        .ToList();
 
-                    if (horario == null)
+                    if (!horarios.Any())
                     {
-
-                        return Json(new List<object>(),
-                            JsonRequestBehavior.AllowGet);
+                        return Json(new List<object>(), JsonRequestBehavior.AllowGet);
                     }
-
-                    System.Diagnostics.Debug.WriteLine("HORARIO ENCONTRADO");
-                    System.Diagnostics.Debug.WriteLine("Inicio: " + horario.hora_inicio);
-                    System.Diagnostics.Debug.WriteLine("Fin: " + horario.hora_fin);
 
                     var citasOcupadas = db.Citas
                         .Where(c =>
@@ -438,22 +457,27 @@ namespace MediCore.Controllers
                         .ToList();
 
                     var horasDisponibles = new List<object>();
+                    var horasAgregadas = new HashSet<TimeSpan>();
 
-                    TimeSpan hora = horario.hora_inicio;
-
-                    while (hora < horario.hora_fin)
+                    foreach (var horario in horarios)
                     {
-                        if (!citasOcupadas.Contains(hora))
-                        {
-                            horasDisponibles.Add(new
-                            {
-                                valor    = hora.ToString(@"hh\:mm"),
-                                texto    = hora.ToString(@"hh\:mm"),
-                                duracion = horario.duracion_cita_min
-                            });
-                        }
+                        int duracion = horario.duracion_cita_min >= 15 ? horario.duracion_cita_min : 30;
+                        TimeSpan hora = horario.hora_inicio;
 
-                        hora = hora.Add(TimeSpan.FromMinutes(horario.duracion_cita_min));
+                        while (hora.Add(TimeSpan.FromMinutes(duracion)) <= horario.hora_fin)
+                        {
+                            if (!citasOcupadas.Contains(hora) && horasAgregadas.Add(hora))
+                            {
+                                horasDisponibles.Add(new
+                                {
+                                    valor    = hora.ToString(@"hh\:mm"),
+                                    texto    = hora.ToString(@"hh\:mm"),
+                                    duracion = duracion
+                                });
+                            }
+
+                            hora = hora.Add(TimeSpan.FromMinutes(duracion));
+                        }
                     }
 
                     System.Diagnostics.Debug.WriteLine("Cantidad de horas: " + horasDisponibles.Count);
@@ -977,9 +1001,9 @@ namespace MediCore.Controllers
                         return RedirectToAction("Index");
                     }
 
-                    if (cita.estado != "PENDIENTE")
+                    if (cita.estado != "PENDIENTE" && cita.estado != "CONFIRMADA" && cita.estado != "PROGRAMADA")
                     {
-                        TempData["Error"] = "Solo se pueden cancelar citas pendientes.";
+                        TempData["Error"] = "Solo se pueden cancelar citas pendientes o confirmadas.";
                         return RedirectToAction("Index");
                     }
 
@@ -1015,6 +1039,59 @@ namespace MediCore.Controllers
                     return RedirectToAction("Index");
                 }
             }
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public ActionResult CambiarEstado(int id, string nuevoEstado)
+        {
+            if (_utilitarioService.EsDoctor())
+            {
+                TempData["Error"] = "No tiene permisos para cambiar el estado de citas.";
+                return RedirectToAction("Index");
+            }
+
+            var estadoLimpio = (nuevoEstado ?? "").Trim().ToUpper();
+            if (estadoLimpio != "PENDIENTE" && estadoLimpio != "CONFIRMADA")
+            {
+                TempData["Error"] = "El estado seleccionado no es válido.";
+                return RedirectToAction("Index");
+            }
+
+            using (var db = new MediCoreEntities())
+            {
+                try
+                {
+                    var cita = db.Citas.FirstOrDefault(c => c.id_cita == id);
+                    if (cita == null)
+                    {
+                        TempData["Error"] = "La cita no existe.";
+                        return RedirectToAction("Index");
+                    }
+
+                    if (cita.estado != "PENDIENTE" && cita.estado != "CONFIRMADA" && cita.estado != "PROGRAMADA")
+                    {
+                        TempData["Error"] = "Solo se puede cambiar el estado de citas pendientes o confirmadas.";
+                        return RedirectToAction("Index");
+                    }
+
+                    cita.estado = estadoLimpio;
+                    db.SaveChanges();
+
+                    _utilitarioService.RegistrarEvento(NombreControlador, "CambiarEstado", $"La cita #{id} cambió al estado '{estadoLimpio}'.");
+
+                    TempData["Success"] = estadoLimpio == "CONFIRMADA"
+                        ? "La cita fue marcada como confirmada."
+                        : "La cita fue marcada como pendiente.";
+                }
+                catch (Exception ex)
+                {
+                    _utilitarioService.RegistrarErrorBitacora(ex, NombreControlador, "CambiarEstado");
+                    TempData["Error"] = "Ocurrió un error al cambiar el estado de la cita.";
+                }
+            }
+
+            return RedirectToAction("Index");
         }
 
     }
