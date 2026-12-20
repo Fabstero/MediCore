@@ -27,7 +27,7 @@
             <div class="topbar-right">
                 <span><i class="bi bi-telephone-fill me-1"></i>Soporte: (506) 1234-5678</span>
                 <span class="topbar-divider"></span>
-                <span><i class="bi bi-envelope-fill me-1"></i>soporte@medicore.hn</span>
+                <span><i class="bi bi-envelope-fill me-1"></i>soporte@medicore.cr</span>
                 <span class="topbar-divider"></span>
                 <span><i class="bi bi-clock-fill me-1"></i>Lun–Vie 7:00–17:00</span>
             </div>
@@ -210,7 +210,7 @@
                         <h6 class="footer-col-title">Contacto</h6>
                         <ul class="footer-links">
                             <li><i class="bi bi-telephone-fill"></i> (506) 1234-5678</li>
-                            <li><i class="bi bi-envelope-fill"></i> soporte@medicore.hn</li>
+                            <li><i class="bi bi-envelope-fill"></i> soporte@medicore.cr</li>
                             <li><i class="bi bi-clock-fill"></i> Lun–Vie 7:00–17:00</li>
                         </ul>
                     </div>
@@ -226,12 +226,11 @@
     </div>
 
     @Scripts.Render("~/bundles/jquery")
+    @Scripts.Render("~/bundles/jqueryval")
     <script src="~/Scripts/perfect-scrollbar.min.js?v=@System.IO.File.GetLastWriteTime(Server.MapPath("~/Scripts/perfect-scrollbar.min.js")).Ticks"></script>
     <script src="~/Scripts/bootstrap.bundle.min.js?v=@System.IO.File.GetLastWriteTime(Server.MapPath("~/Scripts/bootstrap.bundle.min.js")).Ticks"></script>
     <script src="~/Scripts/mazer-main.js?v=@System.IO.File.GetLastWriteTime(Server.MapPath("~/Scripts/mazer-main.js")).Ticks"></script>
     <script src="~/Scripts/layout-sidebar.js?v=@System.IO.File.GetLastWriteTime(Server.MapPath("~/Scripts/layout-sidebar.js")).Ticks"></script>
-    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery-validate/1.19.3/jquery.validate.min.js"></script>
     @RenderSection("scripts", required: false)
 </body>
 

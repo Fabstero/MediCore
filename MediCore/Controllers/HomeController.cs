@@ -13,6 +13,7 @@ namespace MediCore.Controllers
     {
         private const string NombreControlador = "Home";
         private readonly EmailService _emailService = new EmailService();
+        private readonly UtilitarioService _utilitario = new UtilitarioService();
 
         public ActionResult Index()
         {
@@ -57,13 +58,13 @@ namespace MediCore.Controllers
 
                     Session["Consecutivo"] = usuario.Consecutivo;
                     Session["Nombre"] = usuario.Nombre;
-                    Session["NombreRol"] = ObtenerNombreRol(db, usuario.id_rol);
+                    Session["NombreRol"] = _utilitario.ObtenerNombreRol(db, usuario.id_rol);
 
                     var doctor = db.Doctores.FirstOrDefault(d => d.id_usuario == usuario.Consecutivo && d.estado == "ACTIVO");
                     if (doctor != null)
                         Session["IdDoctor"] = doctor.id_doctor;
 
-                    RegistrarEvento(db, usuario.Consecutivo, "Index", string.Format("Inicio de sesión exitoso para el correo '{0}'.", correoLimpio));
+                    _utilitario.RegistrarEvento(NombreControlador, "Index", string.Format("Inicio de sesión exitoso para el correo '{0}'.", correoLimpio), usuario.Consecutivo);
 
                     if (usuario.FechaExpiracionTemp.HasValue)
                     {
@@ -75,7 +76,7 @@ namespace MediCore.Controllers
                 }
                 catch (Exception ex)
                 {
-                    RegistrarError(db, null, "Index", ex);
+                    _utilitario.RegistrarErrorBitacora(ex, NombreControlador, "Index");
                     TempData["Error"] = "Ocurrió un error al iniciar sesión. Intente nuevamente.";
                     return View();
                 }
@@ -117,7 +118,7 @@ namespace MediCore.Controllers
 
                     db.sp_RegistrarUsuario(model.Nombre, cedulaLimpia, model.FechaNacimiento, model.Telefono, correoLimpio, model.Contrasenna, idRolRecepcionista);
 
-                    RegistrarEvento(db, null, "Registro", string.Format("Usuario registrado con correo '{0}' (Cédula: {1}).", correoLimpio, cedulaLimpia));
+                    _utilitario.RegistrarEvento(NombreControlador, "Registro", string.Format("Usuario registrado con correo '{0}' (Cédula: {1}).", correoLimpio, cedulaLimpia));
 
                     var usuarioRegistrado = db.tbUsuario.FirstOrDefault(u => u.Correo == correoLimpio);
                     bool correoEnviado = await _emailService.EnviarBienvenida(correoLimpio, model.Nombre, usuarioRegistrado?.Consecutivo);
@@ -129,7 +130,7 @@ namespace MediCore.Controllers
                 }
                 catch (Exception ex)
                 {
-                    RegistrarError(db, null, "Registro", ex);
+                    _utilitario.RegistrarErrorBitacora(ex, NombreControlador, "Registro");
                     ModelState.AddModelError("", "Ocurrió un error al registrar el usuario. Intente nuevamente.");
                     return View(model);
                 }
@@ -170,11 +171,11 @@ namespace MediCore.Controllers
 
                         await _emailService.EnviarRecuperacion(correoLimpio, usuario.Nombre, contrasennaTemporal, expiracion, usuario.Consecutivo);
 
-                        RegistrarEvento(db, usuario.Consecutivo, "RecuperarAcceso", string.Format("Contraseña temporal generada para el correo '{0}'.", correoLimpio));
+                        _utilitario.RegistrarEvento(NombreControlador, "RecuperarAcceso", string.Format("Contraseña temporal generada para el correo '{0}'.", correoLimpio), usuario.Consecutivo);
                     }
                     catch (Exception ex)
                     {
-                        RegistrarError(db, usuario.Consecutivo, "RecuperarAcceso", ex);
+                        _utilitario.RegistrarErrorBitacora(ex, NombreControlador, "RecuperarAcceso", usuario.Consecutivo);
                         TempData["Error"] = "No se pudo procesar la recuperación en este momento. Intente nuevamente.";
                         return View();
                     }
@@ -201,9 +202,8 @@ namespace MediCore.Controllers
                     var hoy = DateTime.Today;
                     var manana = hoy.AddDays(1);
 
-                    var rol = (Session["NombreRol"] as string ?? "").ToUpper();
-                    bool esDoctor = rol == "DOCTOR";
-                    int? idDoctor = Session["IdDoctor"] as int?;
+                    bool esDoctor = _utilitario.EsDoctor();
+                    int? idDoctor = _utilitario.ObtenerIdDoctor();
 
                     if (esDoctor)
                     {
@@ -303,7 +303,7 @@ namespace MediCore.Controllers
                 }
                 catch (Exception ex)
                 {
-                    RegistrarError(db, null, "GetIndicadores", ex);
+                    _utilitario.RegistrarErrorBitacora(ex, NombreControlador, "GetIndicadores");
                     return Json(new { error = "Error al obtener indicadores." }, JsonRequestBehavior.AllowGet);
                 }
             }
@@ -330,56 +330,5 @@ namespace MediCore.Controllers
 
             return new string(nuevaContrasenna);
         }
-
-        private string ObtenerNombreRol(MediCoreEntities db, int? idRol)
-        {
-            if (!idRol.HasValue)
-            {
-                return null;
-            }
-
-            try
-            {
-                return db.Database.SqlQuery<string>(
-                    "SELECT nombre_rol FROM dbo.tbRol WHERE id_rol = @p0", idRol.Value).FirstOrDefault();
-            }
-            catch
-            {
-                return null;
-            }
-        }
-
-        #region Bitácora
-
-        private string ObtenerIp()
-        {
-            return Request != null ? Request.UserHostAddress : null;
-        }
-
-        private void RegistrarEvento(MediCoreEntities db, int? idUsuario, string accion, string mensaje)
-        {
-            try
-            {
-                db.spRegistrarBitacora("INFO", idUsuario, NombreControlador, accion, mensaje, null, ObtenerIp());
-            }
-            catch
-            {
-
-            }
-        }
-
-        private void RegistrarError(MediCoreEntities db, int? idUsuario, string accion, Exception ex)
-        {
-            try
-            {
-                db.spRegistrarBitacora("ERROR", idUsuario, NombreControlador, accion, ex.Message, ex.StackTrace, ObtenerIp());
-            }
-            catch
-            {
-
-            }
-        }
-
-        #endregion
     }
 }
