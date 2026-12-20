@@ -1,4 +1,4 @@
-﻿var doctorSeleccionado = '';
+var doctorSeleccionado = '';
 var fechaSeleccionada  = '';
 var horaSeleccionada   = '';
 
@@ -20,7 +20,7 @@ $(document).ready(function () {
         cargarDoctores();
     }
 
-});;
+});
 
 function cargarDoctores() {
 

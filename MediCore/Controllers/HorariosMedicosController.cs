@@ -37,8 +37,8 @@ namespace MediCore.Controllers
                 {
                     var query = db.HorariosMedicos.AsQueryable();
 
-                    var idDoctorSesion = Session["IdDoctor"] as int?;
-                    var esDoctorRol = (Session["NombreRol"] as string ?? "").ToUpper() == "DOCTOR";
+                    var idDoctorSesion = _utilitario.ObtenerIdDoctor();
+                    var esDoctorRol = _utilitario.EsDoctor();
                     if (esDoctorRol && idDoctorSesion.HasValue)
                         idDoctor = idDoctorSesion.Value;
                     ViewBag.EsDoctor = esDoctorRol;

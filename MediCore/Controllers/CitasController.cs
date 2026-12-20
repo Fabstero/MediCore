@@ -480,13 +480,11 @@ namespace MediCore.Controllers
                         }
                     }
 
-                    System.Diagnostics.Debug.WriteLine("Cantidad de horas: " + horasDisponibles.Count);
-
                     return Json(horasDisponibles, JsonRequestBehavior.AllowGet);
                 }
                 catch (Exception ex)
                 {
-                    System.Diagnostics.Debug.WriteLine(ex.ToString());
+                    _utilitarioService.RegistrarErrorBitacora(ex, NombreControlador, "ObtenerHorariosDisponibles");
 
                     return Json(new List<object>(),
                         JsonRequestBehavior.AllowGet);

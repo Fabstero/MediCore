@@ -23,7 +23,7 @@ namespace MediCore.Controllers
 
         public ActionResult Index(string q, int? idEspecialidad, string estado, int page = 1)
         {
-            if ((Session["NombreRol"] as string ?? "").ToUpper() == "DOCTOR")
+            if (_utilitario.EsDoctor())
                 return RedirectToAction("Principal", "Home");
 
             ViewBag.ActiveMenu = "Doctores";
