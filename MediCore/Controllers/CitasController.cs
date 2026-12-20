@@ -813,6 +813,7 @@ namespace MediCore.Controllers
             }
         }
 
+        [DoctorOAdminActionFilter]
         [HttpGet]
         public ActionResult ProgramarSeguimiento(int id)
         {
@@ -865,6 +866,7 @@ namespace MediCore.Controllers
             }
         }
 
+        [DoctorOAdminActionFilter]
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<ActionResult> ProgramarSeguimiento(ProgramarSeguimientoModel model)

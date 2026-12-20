@@ -175,6 +175,16 @@ namespace MediCore.Controllers
                         return RedirectToAction("Index");
                     }
 
+                    if (_utilitario.EsDoctor())
+                    {
+                        var idDoctorSesion = _utilitario.ObtenerIdDoctor();
+                        if (!idDoctorSesion.HasValue || historial.id_doctor != idDoctorSesion.Value)
+                        {
+                            TempData["Error"] = "No tiene permisos para consultar este registro de historial.";
+                            return RedirectToAction("Index");
+                        }
+                    }
+
                     _utilitario.RegistrarEvento(
                         ControladorNombre,
                         "Details",
