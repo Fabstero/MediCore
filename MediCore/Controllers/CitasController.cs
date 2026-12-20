@@ -161,9 +161,9 @@ namespace MediCore.Controllers
                         return RedirectToAction("Index");
                     }
 
-                    if (cita.estado != "PENDIENTE")
+                    if (cita.estado != "PENDIENTE" && cita.estado != "CONFIRMADA" && cita.estado != "PROGRAMADA")
                     {
-                        TempData["Error"] = "Solo se pueden editar las citas pendientes.";
+                        TempData["Error"] = "Solo se pueden editar citas pendientes o confirmadas.";
                         return RedirectToAction("Index");
                     }
 
@@ -177,7 +177,7 @@ namespace MediCore.Controllers
                         Hora = cita.fecha_cita.TimeOfDay,
                         DuracionMinutos = cita.duracion_min,
                         Motivo = cita.motivo,
-                        Estado = cita.estado
+                        Estado = cita.estado == "PROGRAMADA" ? "PENDIENTE" : cita.estado
                     };
 
                     CargarCombos(db, model);
@@ -275,9 +275,9 @@ namespace MediCore.Controllers
                         return RedirectToAction("Index");
                     }
 
-                    if (cita.estado != "PENDIENTE")
+                    if (cita.estado != "PENDIENTE" && cita.estado != "CONFIRMADA" && cita.estado != "PROGRAMADA")
                     {
-                        TempData["Error"] = "Solo se pueden editar las citas pendientes.";
+                        TempData["Error"] = "Solo se pueden editar citas pendientes o confirmadas.";
                         return RedirectToAction("Index");
                     }
 
@@ -315,9 +315,15 @@ namespace MediCore.Controllers
                     cita.duracion_min = horario.duracion_cita_min;
                     cita.motivo = model.Motivo;
 
+                    var estadoSolicitado = (model.Estado ?? "").Trim().ToUpper();
+                    if (estadoSolicitado == "PENDIENTE" || estadoSolicitado == "CONFIRMADA")
+                    {
+                        cita.estado = estadoSolicitado;
+                    }
+
                     db.SaveChanges();
 
-                    _utilitarioService.RegistrarEvento(NombreControlador, "Edit GET", $"Edición de la cita #{model.IdCita}.");
+                    _utilitarioService.RegistrarEvento(NombreControlador, "Edit POST", $"Edición de la cita #{model.IdCita} (estado: {cita.estado}).");
 
                     bool correoEnviado = await _emailService.EnviarReprogramacion(
                         cita.Pacientes.correo,
@@ -993,9 +999,9 @@ namespace MediCore.Controllers
                         return RedirectToAction("Index");
                     }
 
-                    if (cita.estado != "PENDIENTE")
+                    if (cita.estado != "PENDIENTE" && cita.estado != "CONFIRMADA" && cita.estado != "PROGRAMADA")
                     {
-                        TempData["Error"] = "Solo se pueden cancelar citas pendientes.";
+                        TempData["Error"] = "Solo se pueden cancelar citas pendientes o confirmadas.";
                         return RedirectToAction("Index");
                     }
 
@@ -1031,6 +1037,59 @@ namespace MediCore.Controllers
                     return RedirectToAction("Index");
                 }
             }
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public ActionResult CambiarEstado(int id, string nuevoEstado)
+        {
+            if (_utilitarioService.EsDoctor())
+            {
+                TempData["Error"] = "No tiene permisos para cambiar el estado de citas.";
+                return RedirectToAction("Index");
+            }
+
+            var estadoLimpio = (nuevoEstado ?? "").Trim().ToUpper();
+            if (estadoLimpio != "PENDIENTE" && estadoLimpio != "CONFIRMADA")
+            {
+                TempData["Error"] = "El estado seleccionado no es válido.";
+                return RedirectToAction("Index");
+            }
+
+            using (var db = new MediCoreEntities())
+            {
+                try
+                {
+                    var cita = db.Citas.FirstOrDefault(c => c.id_cita == id);
+                    if (cita == null)
+                    {
+                        TempData["Error"] = "La cita no existe.";
+                        return RedirectToAction("Index");
+                    }
+
+                    if (cita.estado != "PENDIENTE" && cita.estado != "CONFIRMADA" && cita.estado != "PROGRAMADA")
+                    {
+                        TempData["Error"] = "Solo se puede cambiar el estado de citas pendientes o confirmadas.";
+                        return RedirectToAction("Index");
+                    }
+
+                    cita.estado = estadoLimpio;
+                    db.SaveChanges();
+
+                    _utilitarioService.RegistrarEvento(NombreControlador, "CambiarEstado", $"La cita #{id} cambió al estado '{estadoLimpio}'.");
+
+                    TempData["Success"] = estadoLimpio == "CONFIRMADA"
+                        ? "La cita fue marcada como confirmada."
+                        : "La cita fue marcada como pendiente.";
+                }
+                catch (Exception ex)
+                {
+                    _utilitarioService.RegistrarErrorBitacora(ex, NombreControlador, "CambiarEstado");
+                    TempData["Error"] = "Ocurrió un error al cambiar el estado de la cita.";
+                }
+            }
+
+            return RedirectToAction("Index");
         }
 
     }

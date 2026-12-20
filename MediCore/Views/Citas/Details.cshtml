@@ -57,10 +57,8 @@
                         @switch (Model.Estado?.ToUpper())
                         {
                             case "PENDIENTE":
-                                <span class="badge-status pending"><i class="bi bi-hourglass-split"></i>Pendiente</span>
-                                break;
                             case "PROGRAMADA":
-                                <span class="badge-status programmed"><i class="bi bi-calendar-check"></i>Programada</span>
+                                <span class="badge-status pending"><i class="bi bi-hourglass-split"></i>Pendiente</span>
                                 break;
                             case "CONFIRMADA":
                                 <span class="badge-status confirmed"><i class="bi bi-check2-circle"></i>Confirmada</span>

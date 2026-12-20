@@ -1068,8 +1068,10 @@ BEGIN
     SELECT @cp3=id_paciente FROM dbo.Pacientes WHERE cedula='308000303';
     SELECT @cd3=id_doctor  FROM dbo.Doctores  WHERE cedula='304700030';
     INSERT INTO dbo.Citas (id_paciente,id_doctor,fecha_cita,duracion_min,motivo,estado,fecha_creacion)
-    VALUES (@cp3,@cd3,'2026-08-20 07:30',30,'Vacunación y revisión de peso y talla','PROGRAMADA',GETDATE());
+    VALUES (@cp3,@cd3,'2026-08-20 07:30',30,'Vacunación y revisión de peso y talla','PENDIENTE',GETDATE());
 END
+GO
+UPDATE dbo.Citas SET estado = 'PENDIENTE' WHERE estado = 'PROGRAMADA';
 GO
 IF NOT EXISTS (SELECT 1 FROM dbo.Citas c JOIN dbo.Pacientes p ON c.id_paciente=p.id_paciente JOIN dbo.Doctores d ON c.id_doctor=d.id_doctor WHERE p.cedula='407900404' AND d.cedula='401600040' AND c.fecha_cita='2026-08-21 13:00')
 BEGIN
