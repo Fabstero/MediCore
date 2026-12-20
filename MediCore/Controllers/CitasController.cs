@@ -368,7 +368,8 @@ namespace MediCore.Controllers
                 {
                     var doctores = db.Doctores
                         .Where(d => d.id_especialidad == idEspecialidad &&
-                                    d.estado == "ACTIVO")
+                                    d.estado == "ACTIVO" &&
+                                    (d.tbUsuario == null || (d.tbUsuario.Estado && d.tbUsuario.tbRol.nombre_rol == "DOCTOR")))
                         .OrderBy(d => d.nombre_completo)
                         .Select(d => new
                         {
