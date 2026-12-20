@@ -55,21 +55,32 @@ namespace MediCore.Controllers
                         DbFunctions.TruncateTime(fecha.Value));
                 }
 
-                var idDoctorSesion = Session["IdDoctor"] as int?;
-                var esDoctorRol = (Session["NombreRol"] as string ?? "").ToUpper() == "DOCTOR";
+                var idDoctorSesion = _utilitarioService.ObtenerIdDoctor();
+                var esDoctorRol = _utilitarioService.EsDoctor();
                 if (esDoctorRol && idDoctorSesion.HasValue)
                     citas = citas.Where(c => c.id_doctor == idDoctorSesion.Value);
                 ViewBag.EsDoctor = esDoctorRol;
 
-                var pacientes = db.Pacientes
-    .Where(p => p.estado == "ACTIVO")
-    .OrderBy(p => p.nombre_completo)
-    .Select(p => new SelectListItem
-    {
-        Value = p.id_paciente.ToString(),
-        Text = p.nombre_completo
-    })
-    .ToList();
+                IQueryable<Pacientes> pacientesQuery = db.Pacientes.Where(p => p.estado == "ACTIVO");
+                if (esDoctorRol && idDoctorSesion.HasValue)
+                {
+                    var idsPacientesDoctor = db.Citas
+                        .Where(c => c.id_doctor == idDoctorSesion.Value)
+                        .Select(c => c.id_paciente)
+                        .Distinct();
+
+                    pacientesQuery = pacientesQuery.Where(p => idsPacientesDoctor.Contains(p.id_paciente));
+                }
+
+                var pacientes = pacientesQuery
+                    .OrderBy(p => p.nombre_completo)
+                    .Select(p => new SelectListItem
+                    {
+                        Value = p.id_paciente.ToString(),
+                        Text = p.nombre_completo,
+                        Selected = idPaciente.HasValue && p.id_paciente == idPaciente.Value
+                    })
+                    .ToList();
 
                 var doctores = db.Doctores
                     .Where(d => d.estado == "ACTIVO")
@@ -77,12 +88,17 @@ namespace MediCore.Controllers
                     .Select(d => new SelectListItem
                     {
                         Value = d.id_doctor.ToString(),
-                        Text = d.nombre_completo
+                        Text = d.nombre_completo,
+                        Selected = idDoctor.HasValue && d.id_doctor == idDoctor.Value
                     })
                     .ToList();
 
                 ViewBag.Pacientes = pacientes;
                 ViewBag.Doctores = doctores;
+                ViewBag.FiltroPaciente = idPaciente;
+                ViewBag.FiltroDoctor = idDoctor;
+                ViewBag.FiltroEstado = estado;
+                ViewBag.FiltroFecha = fecha;
 
                 return View(
                     citas

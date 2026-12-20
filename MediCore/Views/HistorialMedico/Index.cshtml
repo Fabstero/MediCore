@@ -1,7 +1,8 @@
-﻿@model IEnumerable<MediCore.Models.HistorialListaModel>
+@model IEnumerable<MediCore.Models.HistorialListaModel>
 @{
     ViewBag.Title = "Historial Médico";
     ViewBag.ActiveMenu = "HistorialMedico";
+    bool esDoctor = (Session["NombreRol"] as string ?? "").ToUpper() == "DOCTOR";
     int paginaActual = ViewBag.PaginaActual ?? 1;
     int totalPaginas = ViewBag.TotalPaginas ?? 0;
 }
@@ -28,10 +29,12 @@
             @using (Html.BeginForm("Index", "HistorialMedico", FormMethod.Get))
             {
                 <div class="row g-2 align-items-end">
-                    <div class="col-12 col-md-3">
+                    <div class="col-12 @(esDoctor ? "col-md-4" : "col-md-3")">
                         <label class="form-label">Paciente</label>
                         @Html.DropDownList("idPaciente", (SelectList)ViewBag.Pacientes, "Todos", new { @class = "form-select" })
                     </div>
+                    @if (!esDoctor)
+                    {
                     <div class="col-12 col-md-3">
                         <label class="form-label">Doctor</label>
                         @Html.DropDownList("idDoctor", (SelectList)ViewBag.Doctores, "Todos", new { @class = "form-select" })
@@ -40,15 +43,26 @@
                         <label class="form-label">Especialidad</label>
                         @Html.DropDownList("idEspecialidad", (SelectList)ViewBag.Especialidades, "Todas", new { @class = "form-select" })
                     </div>
-                    <div class="col-12 col-md-2">
+                    }
+                    <div class="col-12 @(esDoctor ? "col-md-3" : "col-md-2")">
                         <label class="form-label">Desde</label>
                         <input type="date" name="fechaDesde" class="form-control" value="@(ViewBag.FechaDesde != null ? ((DateTime)ViewBag.FechaDesde).ToString("yyyy-MM-dd") : "")" />
                     </div>
-                    <div class="col-12 col-md-2">
+                    <div class="col-12 @(esDoctor ? "col-md-3" : "col-md-2")">
                         <label class="form-label">Hasta</label>
                         <input type="date" name="fechaHasta" class="form-control" value="@(ViewBag.FechaHasta != null ? ((DateTime)ViewBag.FechaHasta).ToString("yyyy-MM-dd") : "")" />
                     </div>
+                    @if (esDoctor)
+                    {
+                    <div class="col-12 col-md-2 d-grid">
+                        <button type="submit" class="btn btn-light-secondary">
+                            <i class="bi bi-funnel me-1"></i>Filtrar
+                        </button>
+                    </div>
+                    }
                 </div>
+                if (!esDoctor)
+                {
                 <div class="row g-2 mt-1">
                     <div class="col-12 col-md-2 d-grid">
                         <button type="submit" class="btn btn-light-secondary">
@@ -56,6 +70,7 @@
                         </button>
                     </div>
                 </div>
+                }
             }
         </div>
     </div>
