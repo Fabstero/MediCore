@@ -2,156 +2,170 @@
   <img src="MediCore/Content/images/LogoMediCore.png" alt="MediCore Logo" width="220" />
 </p>
 
-# MediCore — Sistema de Gestión Médica
+# MediCore — Medical Clinic Management System
 
-**MediCore** es una aplicación web desarrollada en **ASP.NET MVC 5 (.NET Framework 4.8.1)** con **SQL Server** y **Entity Framework 6** para la gestión integral de una clínica médica: administración de pacientes, doctores, especialidades, horarios médicos, citas (incluyendo atención médica y citas de seguimiento), expedientes clínicos, historial médico, archivos adjuntos, notificaciones por correo electrónico y bitácora de auditoría.
+**MediCore** is a web application built with **ASP.NET MVC 5 (.NET Framework 4.8.1)**, **SQL Server**, and **Entity Framework 6** for end-to-end medical clinic operations: management of patients, doctors, medical specialties, full-day work schedules, appointments (including consultations and follow-up scheduling), medical records, clinical history, clinical file attachments, automated email notifications, and audit logging.
 
-> **Nota sobre este repositorio (Fork):** Este repositorio es un fork de [`AdryHD/MediCore`](https://github.com/AdryHD/MediCore) mantenido por **[@Fabstero](https://github.com/Fabstero)** como respaldo y documentación formal de la participación realizada durante el desarrollo del proyecto colaborativo.
-
----
-
-## Mi Participación en el Proyecto ([@Fabstero](https://github.com/Fabstero))
-
-Durante el trabajo en equipo, varias tareas de diseño, configuración base e integración se trabajaron en sesiones conjuntas o se integraron mediante merges/commits consolidados en otras ramas, por lo que el historial individual de commits no refleja en su totalidad el alcance de mis aportes. A continuación se detallan las áreas y responsabilidades que asumí en **MediCore**:
-
-### 1. Arquitectura y Estructuración del Patrón MVC
-- Definición y estructuración base del proyecto siguiendo el patrón **Modelo–Vista–Controlador (MVC)** en ASP.NET MVC 5.
-- Organización de carpetas y separación de responsabilidades entre `Controllers`, `Models` (ViewModels y filtros de acción), `Views`, `EF` (capa de acceso a datos con Entity Framework 6 Database-First), `Servicios` y `App_Start` (`RouteConfig`, `BundleConfig`, `FilterConfig`).
-- Corrección y estabilización del modelo de Entity Framework (`Model1.edmx` y contexto `MediCoreEntities`) y estandarización del manejo de excepciones (`try/catch`) en los controladores del sistema.
-
-### 2. Procedimientos Almacenados en SQL Server
-- Desarrollo e integración de **procedimientos almacenados** en [`MediCore.sql`](MediCore.sql) para encapsular operaciones clave de negocio y auditoría:
-  - `sp_RegistrarUsuario` — registro de nuevos usuarios con rol asignado.
-  - `spRegistrarBitacora` — registro centralizado de eventos (`INFO`, `WARN`, `ERROR`), usuario, controlador, acción, traza e IP.
-  - `spRegistrarDoctor` — creación transaccional del usuario con rol `DOCTOR` y su perfil médico vinculado.
-  - `spCambiarEstadoDoctor` — sincronización del estado entre `Doctores` y `tbUsuario`.
-  - `spCambiarEstadoEspecialidad` — validación de doctores activos antes de inactivar una especialidad.
-  - `spValidarDisponibilidadCita` — detección de traslapes de horario por doctor.
-
-### 3. Integración Visual, Estilos (CSS) y Scripts (JS)
-- Incorporación y adaptación de la plantilla base del sistema y sus layouts compartidos (`_Layout.cshtml` para el panel interno y `_LayoutExterno.cshtml` para autenticación).
-- Integración de hojas de estilo personalizadas y librerías UI: `app.css`, `panel.css`, `auth.css`, Bootstrap 5 y Bootstrap Icons.
-- Integración y desarrollo de scripts en JavaScript para interactividad, navegación lateral y validaciones en cliente (`mazer-main.js`, `layout-sidebar.js`, `registro.js`, `archivos.js`, entre otros).
-
-### 4. Roles de Usuario y Lógica Exclusiva para Doctores
-- Diseño e implementación de la lógica de control de acceso basada en roles (`ADMINISTRADOR`, `DOCTOR`, `RECEPCIONISTA`) mediante filtros de acción (`AuthActionFilter`, `AdminActionFilter`, `DoctorOAdminActionFilter`) y manejo de sesión (`NombreRol`, `IdDoctor`).
-- Implementación de restricciones para que **solo los doctores** (y administración según corresponda) puedan ejecutar funciones clínicas sensibles:
-  - Atención de citas médicas (`Atender`) y registro en historial médico.
-  - Acceso a módulos clínicos reservados (`Expedientes`, `HistorialMedico`, `Archivos`).
-  - Segmentación de datos y vistas según el doctor en sesión (`EsDoctor()` / `ObtenerIdDoctor()`), limitando listados, expedientes, citas e indicadores a sus propios pacientes y agenda, y ocultando secciones administrativas en el menú lateral.
-
-### 5. Módulo de Archivos Clínicos, Registro y Servicio Utilitario
-- Desarrollo completo del **Módulo de Archivos** (`ArchivosController`, vistas `Index`/`Create`/`Edit`/`Details`, modelos `ArchivoListaModel`, `ArchivosFormModel`, `ArchivoDetalleModel` y script `archivos.js`), con carga, descarga, edición y control de estado asociados a expedientes.
-- Implementación funcional del módulo de **Registro de usuarios** (`HomeController.Registro`, `Registro.cshtml`, `registro.js`).
-- Creación de [`UtilitarioService`](MediCore/Servicios/UtilitarioService.cs) para centralizar la obtención de contexto de sesión (`Consecutivo`, `IdDoctor`, `EsDoctor`), el registro de eventos y el manejo uniforme de errores en bitácora en todos los controladores.
+> **Repository Note (Fork):** This repository is a fork of [`AdryHD/MediCore`](https://github.com/AdryHD/MediCore) maintained by **[@Fabstero](https://github.com/Fabstero)** to document contributions from the collaborative project and incorporate post-delivery security, workflow, and maintainability improvements.
 
 ---
 
-## Tecnologías Utilizadas
+## My Contributions ([@Fabstero](https://github.com/Fabstero))
 
-| Capa | Tecnología |
+During team development, several architectural setup, integration, and pair-programming tasks were consolidated across shared branches and merges, so the individual commit log alone does not capture the full scope of my work. Below are the areas and responsibilities I owned in **MediCore**:
+
+### 1. MVC Architecture & Project Structure
+- Defined and organized the core **Model–View–Controller (MVC)** layout in ASP.NET MVC 5.
+- Structured separation of concerns across `Controllers`, `Models` (ViewModels and action filters), `Views`, `EF` (Entity Framework 6 Database-First data layer), `Servicios`, and `App_Start` (`RouteConfig`, `BundleConfig`, `FilterConfig`).
+- Stabilized the Entity Framework model (`Model1.edmx` / `MediCoreEntities`) and standardized exception handling (`try/catch`) across application controllers.
+
+### 2. SQL Server Stored Procedures
+- Developed and integrated **stored procedures** in [`MediCore.sql`](MediCore.sql) to encapsulate core business operations and audit logging:
+  - `sp_RegistrarUsuario` — registers new user accounts with their assigned role.
+  - `spRegistrarBitacora` — centralized audit logging (`INFO`, `WARN`, `ERROR`) with user, controller, action, stack trace, and client IP.
+  - `spRegistrarDoctor` — transactional creation of a `DOCTOR` user account linked to its medical profile.
+  - `spCambiarEstadoDoctor` — synchronizes active/inactive status between `Doctores` and `tbUsuario`.
+  - `spCambiarEstadoEspecialidad` — prevents deactivating specialties with active doctors assigned.
+  - `spValidarDisponibilidadCita` — detects appointment time overlaps per doctor.
+
+### 3. UI Integration, Styling (CSS) & Client Scripts (JS)
+- Integrated and customized the base UI template and shared layouts (`_Layout.cshtml` for the authenticated dashboard and `_LayoutExterno.cshtml` for authentication screens).
+- Integrated custom stylesheets and frontend libraries: `app.css`, `panel.css`, `auth.css`, Bootstrap 5, and Bootstrap Icons.
+- Built and integrated client-side scripts for sidebar navigation, interactive forms, and validation (`mazer-main.js`, `layout-sidebar.js`, `registro.js`, `archivos.js`, `horariosmedicos.js`, etc.).
+
+### 4. Role-Based Access Control & Doctor-Specific Logic
+- Designed and implemented role-based authorization (`ADMINISTRADOR`, `DOCTOR`, `RECEPCIONISTA`) using custom action filters (`AuthActionFilter`, `AdminActionFilter`, `DoctorOAdminActionFilter`) and session context (`NombreRol`, `IdDoctor`).
+- Enforced strict clinical access rules for the **Doctor** role:
+  - Exclusive clinical workflows: attending appointments (`Atender`) and recording clinical history, plus access to `Expedientes`, `HistorialMedico`, and `Archivos`.
+  - Data scoping via `EsDoctor()` / `ObtenerIdDoctor()` so doctors only view their own appointments, patients, records, files, dashboard indicators, and patient filter dropdowns.
+  - Administrative separation: doctors cannot create/edit patients or create/edit/cancel appointments, while retaining permission to upload, download, and edit clinical files belonging to their own patients.
+
+### 5. Clinical Files Module, User Registration & Core Utility Service
+- Built the complete **Clinical Files (`Archivos`)** module (`ArchivosController`, `Index`/`Create`/`Edit`/`Details` views, ViewModels, and `archivos.js`) supporting upload, download, metadata editing, and status management linked to patient records.
+- Implemented the **User Registration** workflow (`HomeController.Registro`, `Registro.cshtml`, `registro.js`).
+- Created [`UtilitarioService`](MediCore/Servicios/UtilitarioService.cs) to centralize session/role helpers, audit logging, PBKDF2-SHA256 password hashing, and cryptographically secure temporary password generation.
+
+### 6. Fork Hardening & Workflow Improvements
+Following the initial project delivery, this fork was hardened with:
+- **Security:** PBKDF2-SHA256 password hashing (with seamless legacy upgrade on login), cryptographic RNG for temporary passwords, externalized SMTP secrets via `Web.secrets.config`, and file upload extension/MIME/size (10 MB) validation.
+- **Authorization & Bug Fixes:** IDOR ownership checks across `Archivos`, `Expedientes`, and `HistorialMedico`; fixed logout session termination; current-password verification on password changes; and aligned `CK_Notificaciones_Tipo` constraint.
+- **Clinic Workflow Polish:** Consistent appointment status management (`PENDIENTE` ↔ `CONFIRMADA`) for Receptionist and Admin, removal of redundant `PROGRAMADA` state, multi-day 8-hour doctor workday scheduling for Admin, and a clean minimal seed database.
+
+---
+
+## Tech Stack
+
+| Layer | Technology |
 | --- | --- |
 | **Backend** | C#, ASP.NET MVC 5.2.9, .NET Framework 4.8.1 |
-| **Acceso a Datos** | Entity Framework 6.5.2 (Database-First / EDMX) |
-| **Base de Datos** | Microsoft SQL Server (T-SQL + Stored Procedures) |
+| **Data Access** | Entity Framework 6.5.2 (Database-First / EDMX) |
+| **Database** | Microsoft SQL Server (T-SQL + Stored Procedures) |
 | **Frontend** | Razor Views (`.cshtml`), HTML5, CSS3, Bootstrap 5.2.3, Bootstrap Icons, JavaScript, jQuery 3.7, jQuery Validation |
-| **Notificaciones** | `System.Net.Mail` (SMTP) con plantillas HTML y texto plano en `EmailTemplates/` |
+| **Notifications** | `System.Net.Mail` (SMTP) with HTML and plain-text templates in `EmailTemplates/` |
 
 ---
 
-## Módulos y Control de Acceso por Rol
+## Modules & Role-Based Access Matrix
 
-El sistema cuenta con tres roles definidos en `dbo.tbRol`:
+The system defines three roles in `dbo.tbRol`:
 
-| Módulo | Administrador | Doctor | Recepcionista |
+| Module | Administrator | Doctor | Receptionist |
 | --- | :---: | :---: | :---: |
-| **Panel Principal (Indicadores)** | Global | Filtrado por sus citas | Global |
-| **Citas (Agendar / Consultar / Editar)** | Sí | Solo sus citas | Sí |
-| **Atender Cita** | Sí | Sí (función clínica) | No |
-| **Pacientes** | Gestión completa | Consulta de sus pacientes | Gestión operativa |
-| **Doctores y Especialidades** | Gestión completa | Oculto / restringido | Consulta |
-| **Horarios Médicos** | Gestión completa | Consulta | Consulta |
-| **Expedientes Clínicos** | Sí | Solo sus pacientes | No |
-| **Historial Médico** | Sí | Solo sus consultas | No |
-| **Archivos Clínicos** | Gestión completa | Alta, consulta y descarga (sus pacientes) | No |
-| **Usuarios y Roles** | Sí | No | No |
-| **Bitácora de Auditoría** | Sí | No | No |
-| **Perfil / Configuración Personal** | Sí | Sí | Sí |
+| **Dashboard (Indicators)** | Global | Scoped to own appointments | Global |
+| **Appointments (Create / Edit / Status / Cancel)** | Yes | View only (own schedule) | Yes |
+| **Attend Appointment (`Atender`)** | Yes | Yes (clinical workflow) | No |
+| **Patients** | Full management | Read-only (own patients) | Create / Edit / View |
+| **Doctors & Specialties** | Full management | Hidden / restricted | Read-only |
+| **Doctor Work Schedules (`Horarios`)** | Full management (multi-day 8h shifts) | Read-only (own schedule) | Read-only |
+| **Medical Records (`Expedientes`)** | Yes | Own patients only | No |
+| **Medical History (`HistorialMedico`)** | Yes | Own consultations only | No |
+| **Clinical Files (`Archivos`)** | Full management | Create / Edit / Download (own patients) | No |
+| **Users & Roles** | Yes | No | No |
+| **Audit Log (`Bitacora`)** | Yes | No | No |
+| **Personal Profile & Password** | Yes | Yes | Yes |
 
 ---
 
-## Estructura del Proyecto
+## Project Structure
 
 ```text
 MediCore/
-├── MediCore.slnx                 # Solución de Visual Studio
-├── MediCore.sql                  # Script idempotente de BD (tablas, FKs, SPs y datos semilla)
-├── restore.ps1                   # Script auxiliar para restaurar paquetes NuGet
+├── MediCore.slnx                         # Visual Studio solution
+├── MediCore.sql                          # Idempotent SQL Server script (schema, FKs, SPs, minimal seed)
+├── restore.ps1                           # Helper script to restore NuGet packages
 └── MediCore/
-    ├── App_Start/                # BundleConfig, FilterConfig, RouteConfig
-    ├── Content/                  # Hojas de estilo (app.css, panel.css, auth.css, Bootstrap, iconos e imágenes)
-    ├── Controllers/              # Controladores MVC (Home, Citas, Pacientes, Doctores, Especialidades,
-    │                             # HorariosMedicos, Expedientes, HistorialMedico, Archivos, Usuarios, Perfil, Bitacora)
-    ├── EF/                       # Modelo Entity Framework (Model1.edmx, DbContext y entidades)
-    ├── EmailTemplates/           # Plantillas HTML y TXT (Bienvenida, Credenciales, Recuperación, Citas)
-    ├── Models/                   # ViewModels, ModelBinders y ActionFilters de autenticación/roles
-    ├── Scripts/                  # Scripts JS por módulo y librerías frontend
-    ├── Servicios/                # UtilitarioService (bitácora/sesión) y EmailService (SMTP)
-    ├── Views/                    # Vistas Razor organizadas por módulo + layouts en Shared/
-    └── Web.config                # Configuración de aplicación, EF y SMTP
+    ├── App_Start/                        # BundleConfig, FilterConfig, RouteConfig
+    ├── Content/                          # Stylesheets (app.css, panel.css, auth.css, Bootstrap, icons, images)
+    ├── Controllers/                      # MVC Controllers (Home, Citas, Pacientes, Doctores, Especialidades,
+    │                                     # HorariosMedicos, Expedientes, HistorialMedico, Archivos, Usuarios, Perfil, Bitacora)
+    ├── EF/                               # Entity Framework model (Model1.edmx, DbContext, entities)
+    ├── EmailTemplates/                   # HTML & TXT email templates (Welcome, Admin Credentials, Recovery, Appointments)
+    ├── Models/                           # ViewModels, ModelBinders, and Auth/Role ActionFilters
+    ├── Scripts/                          # Per-module JS scripts and frontend libraries
+    ├── Servicios/                        # UtilitarioService (security/audit/session) & EmailService (SMTP)
+    ├── Views/                            # Razor views grouped by module + shared layouts
+    ├── Web.config                        # Application, EF, and SMTP base configuration
+    └── Web.secrets.config.example        # Template for local SMTP secrets (Web.secrets.config is gitignored)
 ```
 
 ---
 
-## Base de Datos
+## Database & Default Seed Accounts
 
-El script [`MediCore.sql`](MediCore.sql) es idempotente y crea la base de datos **`MediCore`** con las siguientes tablas principales:
+[`MediCore.sql`](MediCore.sql) is idempotent and creates the **`MediCore`** database with the following tables:
 
-- **`tbRol`** y **`tbUsuario`**: gestión de credenciales, estado, roles y expiración de contraseñas temporales.
-- **`Especialidades`**, **`Doctores`** y **`HorariosMedicos`**: catálogo médico, vinculación con usuarios y franjas de atención.
-- **`Pacientes`** y **`Citas`**: agenda médica, estados de cita (`PENDIENTE`, `PROGRAMADA`, `CONFIRMADA`, `REPROGRAMADA`, `CANCELADA`, `ATENDIDA`, `SOLICITUD`), cancelaciones y seguimiento (`id_cita_anterior`).
-- **`Expedientes`**, **`HistorialMedico`** y **`Archivos`**: información clínica, consultas, diagnósticos, medicamentos, próximas citas y documentos adjuntos.
-- **`Notificaciones`** y **`Bitacora`**: trazabilidad de correos enviados y auditoría de eventos/errores.
+- **`tbRol`** & **`tbUsuario`**: user accounts, active state, role assignment, PBKDF2 password storage, and temporary password expiration.
+- **`Especialidades`**, **`Doctores`**, & **`HorariosMedicos`**: medical specialties, doctor profiles linked to user accounts, and multi-day work shifts.
+- **`Pacientes`** & **`Citas`**: patient directory, appointment lifecycle (`PENDIENTE`, `CONFIRMADA`, `ATENDIDA`, `CANCELADA`, `SOLICITUD`), cancellation reasons, and follow-up links (`id_cita_anterior`).
+- **`Expedientes`**, **`HistorialMedico`**, & **`Archivos`**: clinical records, consultation diagnostics/prescriptions, and attached clinical files.
+- **`Notificaciones`** & **`Bitacora`**: outgoing email tracking and application audit trail.
+
+### Standard Seed Accounts (for Local Testing)
+Running [`MediCore.sql`](MediCore.sql) initializes the base medical specialties and three standard test accounts (passwords automatically upgrade to PBKDF2-SHA256 hashes on first login):
+
+| Role | Email | Password | Notes |
+| --- | --- | --- | --- |
+| **Administrator** | `admin@medicore.com` | `Admin123` | Full system access |
+| **Doctor** | `doctor@medicore.com` | `Doctor123` | Dr. Carlos Méndez Rojas (Medicina General · Mon–Fri 08:00–16:00) |
+| **Receptionist** | `recepcion@medicore.com` | `Recepcion123` | Daily clinic & appointment operations |
 
 ---
 
-## Instalación y Puesta en Marcha
+## Setup & Installation
 
-### Requisitos Previos
-- Windows con **Visual Studio 2022** (carga de trabajo *ASP.NET y desarrollo web*) y **.NET Framework 4.8.1 Developer Pack**.
-- **Microsoft SQL Server** (Express, Developer o superior) y SQL Server Management Studio (SSMS).
+### Prerequisites
+- Windows with **Visual Studio 2022** (*ASP.NET and web development* workload) and **.NET Framework 4.8.1 Developer Pack**.
+- **Microsoft SQL Server** (Express, Developer, or higher) and **SQL Server Management Studio (SSMS)**.
 
-### Pasos de Configuración
+### Steps
 
-1. **Clonar el repositorio**
+1. **Clone the repository**
    ```bash
    git clone https://github.com/Fabstero/MediCore.git
    cd MediCore
    ```
 
-2. **Crear la base de datos**
-   - Abrir [`MediCore.sql`](MediCore.sql) en SQL Server Management Studio (SSMS) y ejecutarlo.
-   - El script creará la base de datos `MediCore`, todas sus tablas, procedimientos almacenados y datos de prueba iniciales (incluyendo el usuario administrador por defecto y usuarios/doctores de demostración).
+2. **Initialize the database**
+   - Open [`MediCore.sql`](MediCore.sql) in SSMS and execute it (`F5`).
+   - This creates the `MediCore` database, tables, stored procedures, base specialties, and the 3 standard accounts above.
 
-3. **Configurar cadena de conexión y correo SMTP**
-   - Editar `MediCore/Web.config` y ajustar `data source` en `<connectionStrings>` según tu instancia local de SQL Server (por defecto `localhost`).
-   - Configurar los parámetros SMTP en `<appSettings>` con tus propias credenciales (nunca subir contraseñas reales al repositorio):
+3. **Configure connection string & optional SMTP credentials**
+   - In `MediCore/Web.config`, adjust `data source` under `<connectionStrings>` if your SQL Server instance is not `localhost`.
+   - *(Optional — only required for sending real emails)* Copy `MediCore/Web.secrets.config.example` to `MediCore/Web.secrets.config` (gitignored) and add your Gmail address and Google **App Password**:
      ```xml
-     <add key="SmtpHost" value="smtp.gmail.com" />
-     <add key="SmtpPort" value="587" />
-     <add key="SmtpEnableSsl" value="true" />
-     <add key="SmtpUser" value="tu-correo@ejemplo.com" />
-     <add key="SmtpAppPassword" value="tu-app-password" />
-     <add key="SmtpFromName" value="MediCore" />
+     <?xml version="1.0" encoding="utf-8"?>
+     <appSettings>
+       <add key="SmtpUser" value="your-email@gmail.com" />
+       <add key="SmtpAppPassword" value="your-16-char-app-password" />
+     </appSettings>
      ```
 
-4. **Restaurar paquetes NuGet y ejecutar**
-   - Abrir `MediCore.slnx` en Visual Studio.
-   - Restaurar paquetes NuGet (*Click derecho en la solución → Restaurar paquetes NuGet*).
-   - Compilar y ejecutar el proyecto con **IIS Express** (`F5`).
+4. **Restore NuGet packages & run**
+   - Open `MediCore.slnx` in Visual Studio.
+   - Restore NuGet packages (*Right-click Solution → Restore NuGet Packages*), then rebuild (`Ctrl+Shift+B`) and run with **IIS Express** (`F5`).
 
 ---
 
-## Créditos y Contexto
+## Credits & Context
 
-Proyecto académico colaborativo desarrollado originalmente en [`AdryHD/MediCore`](https://github.com/AdryHD/MediCore) junto con [@AdryHD](https://github.com/AdryHD), [@Isaac2815](https://github.com/Isaac2815), [@erickzuniga24](https://github.com/erickzuniga24) y [@Fabstero](https://github.com/Fabstero).
+Collaborative academic project originally developed in [`AdryHD/MediCore`](https://github.com/AdryHD/MediCore) alongside [@AdryHD](https://github.com/AdryHD), [@Isaac2815](https://github.com/Isaac2815), [@erickzuniga24](https://github.com/erickzuniga24), and [@Fabstero](https://github.com/Fabstero).
