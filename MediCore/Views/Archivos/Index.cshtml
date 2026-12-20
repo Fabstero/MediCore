@@ -1,4 +1,4 @@
-﻿@model IEnumerable<MediCore.Models.ArchivoListaModel>
+@model IEnumerable<MediCore.Models.ArchivoListaModel>
 @{
     ViewBag.Title = "Archivos";
     ViewBag.ActiveMenu = "Archivos";
@@ -120,11 +120,14 @@
                                         <a href="@Url.Action("Details", "Archivos", new { id = item.IdArchivo })" class="btn btn-action btn-light-secondary" title="Ver detalle">
                                             <i class="bi bi-eye"></i>
                                         </a>
-                                        @if (esAdmin)
+                                        @if (esAdmin || esDoctor)
                                         {
                                         <a href="@Url.Action("Edit", "Archivos", new { id = item.IdArchivo })" class="btn btn-action btn-light-primary" title="Editar archivo">
                                             <i class="bi bi-pencil-square"></i>
                                         </a>
+                                        }
+                                        @if (esAdmin)
+                                        {
                                         using (Html.BeginForm("CambiarEstado", "Archivos", FormMethod.Post, new { @class = "d-inline" }))
                                         {
                                             @Html.AntiForgeryToken()

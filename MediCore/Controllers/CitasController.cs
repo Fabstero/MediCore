@@ -104,6 +104,11 @@ namespace MediCore.Controllers
         public ActionResult Create()
         {
             ViewBag.ActiveMenu = "Citas";
+            if (_utilitarioService.EsDoctor())
+            {
+                TempData["Error"] = "No tiene permisos para registrar citas.";
+                return RedirectToAction("Index");
+            }
 
             using (var db = new MediCoreEntities())
             {
@@ -120,6 +125,11 @@ namespace MediCore.Controllers
         public ActionResult Edit(int id)
         {
             ViewBag.ActiveMenu = "Citas";
+            if (_utilitarioService.EsDoctor())
+            {
+                TempData["Error"] = "No tiene permisos para editar citas.";
+                return RedirectToAction("Index");
+            }
 
             using (var db = new MediCoreEntities())
             {
@@ -226,6 +236,11 @@ namespace MediCore.Controllers
         public async Task<ActionResult> Edit(CitaFormModel model)
         {
             ViewBag.ActiveMenu = "Citas";
+            if (_utilitarioService.EsDoctor())
+            {
+                TempData["Error"] = "No tiene permisos para editar citas.";
+                return RedirectToAction("Index");
+            }
 
             using (var db = new MediCoreEntities())
             {
@@ -460,6 +475,11 @@ namespace MediCore.Controllers
         public async Task<ActionResult> Create(CitaFormModel model)
         {
             ViewBag.ActiveMenu = "Citas";
+            if (_utilitarioService.EsDoctor())
+            {
+                TempData["Error"] = "No tiene permisos para registrar citas.";
+                return RedirectToAction("Index");
+            }
 
             using (var db = new MediCoreEntities())
             {
@@ -936,6 +956,11 @@ namespace MediCore.Controllers
         public async Task<ActionResult> Cancelar(int id, string motivoCancelacion)
         {
             ViewBag.ActiveMenu = "Citas";
+            if (_utilitarioService.EsDoctor())
+            {
+                TempData["Error"] = "No tiene permisos para cancelar citas. Solicite la cancelación a recepción.";
+                return RedirectToAction("Index");
+            }
 
             using (var db = new MediCoreEntities())
             {

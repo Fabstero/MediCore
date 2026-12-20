@@ -156,19 +156,25 @@
                                             <a href="@Url.Action("Details", "Citas", new { id = item.IdCita })" class="btn btn-action btn-light-secondary" title="Ver detalle">
                                                 <i class="bi bi-eye"></i>
                                             </a>
+                                            if (!esDoctor)
+                                            {
                                             <a href="@Url.Action("Edit", "Citas", new { id = item.IdCita })" class="btn btn-action btn-light-primary" title="Editar">
                                                 <i class="bi bi-pencil-square"></i>
                                             </a>
+                                            }
                                             if (esAdmin || esDoctor)
                                             {
                                             <a href="@Url.Action("Atender", "Citas", new { id = item.IdCita })" class="btn btn-action btn-light-success" title="Atender">
                                                 <i class="bi bi-heart-fill"></i>
                                             </a>
                                             }
+                                            if (!esDoctor)
+                                            {
                                             <a href="@Url.Action("Cancelar", "Citas", new { id = item.IdCita })" class="btn btn-action btn-light-danger btn-confirmar-cancelar" title="Cancelar"
                                                data-cita-id="@item.IdCita">
                                                 <i class="bi bi-x-circle"></i>
                                             </a>
+                                            }
                                         }
                                         else if (item.Estado == "SOLICITUD")
                                         {

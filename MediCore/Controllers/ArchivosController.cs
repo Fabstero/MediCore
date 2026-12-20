@@ -300,7 +300,6 @@ namespace MediCore.Controllers
             }
         }
 
-        [AdminActionFilter]
         [HttpGet]
         public ActionResult Edit(int id)
         {
@@ -312,6 +311,12 @@ namespace MediCore.Controllers
                 if (archivo == null)
                 {
                     return HttpNotFound();
+                }
+
+                if (!DoctorTieneAccesoAExpediente(db, archivo.id_expediente))
+                {
+                    TempData["Error"] = "No tiene permisos para editar este archivo.";
+                    return RedirectToAction("Index");
                 }
 
                 var model = new ArchivosFormModel
@@ -331,7 +336,6 @@ namespace MediCore.Controllers
             }
         }
 
-        [AdminActionFilter]
         [HttpPost]
         [ValidateAntiForgeryToken]
         public ActionResult Edit(ArchivosFormModel model, HttpPostedFileBase archivoSubido)
@@ -357,10 +361,20 @@ namespace MediCore.Controllers
                     var archivoBD = db.Archivos.Find(model.Id_Archivo);
                     if (archivoBD != null)
                     {
+                        if (!DoctorTieneAccesoAExpediente(db, archivoBD.id_expediente)
+                            || !DoctorTieneAccesoAExpediente(db, model.Id_Expediente))
+                        {
+                            TempData["Error"] = "No tiene permisos para editar o reasignar este archivo.";
+                            return RedirectToAction("Index");
+                        }
+
                         archivoBD.id_expediente = model.Id_Expediente;
                         archivoBD.nombre = model.Nombre.Trim();
                         archivoBD.tipo_mime = model.Tipo_mime;
-                        archivoBD.estado = model.Estado;
+                        if (!_utilitario.EsDoctor())
+                        {
+                            archivoBD.estado = model.Estado;
+                        }
 
                         if (archivoSubido != null && archivoSubido.ContentLength > 0)
                         {
