@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
 
 namespace MediCore.Models
@@ -13,21 +14,23 @@ namespace MediCore.Models
         [Display(Name = "Doctor")]
         public int IdDoctor { get; set; }
 
-        [Required(ErrorMessage = "Debe seleccionar el día de la semana.")]
-        [Range(1, 7, ErrorMessage = "El día de la semana debe estar entre Lunes y Domingo.")]
         [Display(Name = "Día de la semana")]
         public byte DiaSemana { get; set; }
+
+        [Display(Name = "Días de la semana")]
+        public List<byte> DiasSeleccionados { get; set; } = new List<byte> { 1, 2, 3, 4, 5 };
 
         [Required(ErrorMessage = "La hora de inicio es obligatoria.")]
         [DataType(DataType.Time)]
         [Display(Name = "Hora de inicio")]
-        public TimeSpan HoraInicio { get; set; }
+        public TimeSpan HoraInicio { get; set; } = new TimeSpan(8, 0, 0);
 
         [Required(ErrorMessage = "La hora de fin es obligatoria.")]
         [DataType(DataType.Time)]
         [Display(Name = "Hora de fin")]
-        public TimeSpan HoraFin { get; set; }
+        public TimeSpan HoraFin { get; set; } = new TimeSpan(16, 0, 0);
 
+        [Range(15, 120, ErrorMessage = "La duración de la cita debe estar entre 15 y 120 minutos.")]
         [Display(Name = "Duración de la cita (minutos)")]
         public int DuracionCita { get; set; } = 30;
     }

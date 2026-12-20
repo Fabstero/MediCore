@@ -127,9 +127,20 @@ namespace MediCore.Controllers
         {
             ViewBag.ActiveMenu = "Horarios";
 
+            var dias = (model.DiasSeleccionados != null && model.DiasSeleccionados.Any())
+                ? model.DiasSeleccionados.Where(d => d >= 1 && d <= 7).Distinct().OrderBy(d => d).ToList()
+                : (model.DiaSemana >= 1 && model.DiaSemana <= 7 ? new List<byte> { model.DiaSemana } : new List<byte>());
+
+            model.DiasSeleccionados = dias;
+
             using (var db = new MediCoreEntities())
             {
-                ValidarHorario(db, model);
+                if (!dias.Any())
+                {
+                    ModelState.AddModelError("DiasSeleccionados", "Debe seleccionar al menos un día de la semana.");
+                }
+
+                ValidarHorarioMultiple(db, model, dias);
 
                 if (!ModelState.IsValid)
                 {
@@ -139,24 +150,35 @@ namespace MediCore.Controllers
 
                 try
                 {
-                    var horario = new HorariosMedicos
-                    {
-                        id_doctor = model.IdDoctor,
-                        dia_semana = model.DiaSemana,
-                        hora_inicio = model.HoraInicio,
-                        hora_fin = model.HoraFin,
-                        duracion_cita_min = 30,
-                        estado = "ACTIVO"
-                    };
+                    int duracion = model.DuracionCita >= 15 ? model.DuracionCita : 30;
 
-                    db.HorariosMedicos.Add(horario);
+                    foreach (var dia in dias)
+                    {
+                        var horario = new HorariosMedicos
+                        {
+                            id_doctor = model.IdDoctor,
+                            dia_semana = dia,
+                            hora_inicio = model.HoraInicio,
+                            hora_fin = model.HoraFin,
+                            duracion_cita_min = duracion,
+                            estado = "ACTIVO"
+                        };
+
+                        db.HorariosMedicos.Add(horario);
+                    }
+
                     db.SaveChanges();
 
+                    var nombresDias = string.Join(", ", dias.Select(d => DiasSemana.ContainsKey(d) ? DiasSemana[d] : d.ToString()));
                     _utilitario.RegistrarEvento(
                        NombreControlador,
-                       MethodBase.GetCurrentMethod().Name, string.Format("Horario Id: {0} creado para el doctor Id: {1}.", horario.id_horario, horario.id_doctor));
+                       MethodBase.GetCurrentMethod().Name,
+                       string.Format("Se registraron {0} horario(s) ({1}) de {2:hh\\:mm} a {3:hh\\:mm} para el doctor Id: {4}.",
+                           dias.Count, nombresDias, model.HoraInicio, model.HoraFin, model.IdDoctor));
 
-                    TempData["Success"] = "Horario médico registrado correctamente.";
+                    TempData["Success"] = dias.Count == 1
+                        ? "Horario médico registrado correctamente."
+                        : string.Format("Se registraron {0} jornadas médicas correctamente ({1}).", dias.Count, nombresDias);
                     return RedirectToAction("Index");
                 }
                 catch (Exception ex)
@@ -210,6 +232,11 @@ namespace MediCore.Controllers
 
             using (var db = new MediCoreEntities())
             {
+                if (model.DiaSemana < 1 || model.DiaSemana > 7)
+                {
+                    ModelState.AddModelError("DiaSemana", "Debe seleccionar el día de la semana.");
+                }
+
                 ValidarHorario(db, model);
 
                 if (!ModelState.IsValid)
@@ -232,7 +259,7 @@ namespace MediCore.Controllers
                     horario.dia_semana = model.DiaSemana;
                     horario.hora_inicio = model.HoraInicio;
                     horario.hora_fin = model.HoraFin;
-                    horario.duracion_cita_min = 30;
+                    horario.duracion_cita_min = model.DuracionCita >= 15 ? model.DuracionCita : 30;
 
                     db.SaveChanges();
 
@@ -372,6 +399,55 @@ namespace MediCore.Controllers
                 }
 
                 return RedirectToAction("Index");
+            }
+        }
+
+        private void ValidarHorarioMultiple(MediCoreEntities db, HorarioMedicoFormModel model, List<byte> dias)
+        {
+            if (model.HoraFin <= model.HoraInicio)
+            {
+                ModelState.AddModelError("HoraFin", "La hora de fin debe ser mayor que la hora de inicio.");
+                return;
+            }
+
+            if (model.DuracionCita < 15 || model.DuracionCita > 120)
+            {
+                ModelState.AddModelError("DuracionCita", "La duración de la cita debe estar entre 15 y 120 minutos.");
+                return;
+            }
+
+            bool doctorValido = db.Doctores.Any(d => d.id_doctor == model.IdDoctor && d.estado == "ACTIVO");
+            if (!doctorValido)
+            {
+                ModelState.AddModelError("IdDoctor", "El doctor seleccionado no existe o está inactivo.");
+                return;
+            }
+
+            if (dias == null || !dias.Any())
+                return;
+
+            var diasTraslapados = new List<string>();
+            foreach (var dia in dias)
+            {
+                bool traslapa = db.HorariosMedicos.Any(h =>
+                    h.id_horario != model.IdHorario
+                    && h.id_doctor == model.IdDoctor
+                    && h.dia_semana == dia
+                    && h.estado == "ACTIVO"
+                    && model.HoraInicio < h.hora_fin
+                    && model.HoraFin > h.hora_inicio);
+
+                if (traslapa)
+                {
+                    diasTraslapados.Add(DiasSemana.ContainsKey(dia) ? DiasSemana[dia] : dia.ToString());
+                }
+            }
+
+            if (diasTraslapados.Any())
+            {
+                ModelState.AddModelError("", string.Format(
+                    "Ya existe un horario activo que se traslapa para este doctor en: {0}.",
+                    string.Join(", ", diasTraslapados)));
             }
         }
 

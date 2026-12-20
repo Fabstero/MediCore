@@ -3,6 +3,7 @@
     ViewBag.Title = "Nuevo Horario Médico";
     ViewBag.ActiveMenu = "Horarios";
     var diasSemana = ViewBag.DiasSemana as System.Collections.Generic.Dictionary<byte, string>;
+    var diasMarcados = Model.DiasSeleccionados ?? new System.Collections.Generic.List<byte> { 1, 2, 3, 4, 5 };
 }
 
 <div class="page-heading">
@@ -20,182 +21,125 @@
 </div>
 
 <section class="section">
-
     <div class="row">
-
         <div class="col-12">
-
             <div class="card">
-
                 <div class="card-header">
                     <h4>
                         <i class="bi bi-clock me-2" style="color:#01C0BA;"></i>
-                        Datos del Horario
+                        Configuración de Jornada Médica
                     </h4>
                 </div>
 
                 <div class="card-body">
-
-                    @using (Html.BeginForm(
-                        "Create",
-                        "HorariosMedicos",
-                        FormMethod.Post,
-                        new { id = "HorarioMedicoForm" }))
+                    @using (Html.BeginForm("Create", "HorariosMedicos", FormMethod.Post, new { id = "HorarioMedicoForm" }))
                     {
                         @Html.AntiForgeryToken()
-
-                        @Html.ValidationSummary(
-                            true,
-                            "",
-                            new { @class = "alert alert-light-danger" })
+                        @Html.ValidationSummary(true, "", new { @class = "alert alert-light-danger" })
 
                         <div class="form-group mb-3">
-
-                            @Html.LabelFor(m => m.IdDoctor)
-
+                            @Html.LabelFor(m => m.IdDoctor, new { @class = "form-label fw-semibold" })
                             @Html.DropDownListFor(
                                 m => m.IdDoctor,
                                 (SelectList)ViewBag.Doctores,
                                 "Seleccione un doctor",
                                 new { @class = "form-select" })
-
-                            @Html.ValidationMessageFor(
-                                m => m.IdDoctor,
-                                "",
-                                new { @class = "text-danger small" })
-
+                            @Html.ValidationMessageFor(m => m.IdDoctor, "", new { @class = "text-danger small" })
                         </div>
 
-                        <div class="form-group mb-3">
+                        <div class="mb-3 p-3 rounded border bg-light">
+                            <label class="form-label fw-semibold d-block mb-2">
+                                <i class="bi bi-lightning-charge me-1" style="color:#01C0BA;"></i>Jornadas rápidas (8 horas)
+                            </label>
+                            <div class="d-flex flex-wrap gap-2">
+                                <button type="button" class="btn btn-sm btn-outline-primary btn-preset-jornada" data-inicio="08:00" data-fin="16:00" data-dias="1,2,3,4,5">
+                                    Lun–Vie · 08:00 a 16:00 (8 h)
+                                </button>
+                                <button type="button" class="btn btn-sm btn-outline-primary btn-preset-jornada" data-inicio="07:00" data-fin="15:00" data-dias="1,2,3,4,5">
+                                    Lun–Vie · 07:00 a 15:00 (8 h)
+                                </button>
+                                <button type="button" class="btn btn-sm btn-outline-primary btn-preset-jornada" data-inicio="09:00" data-fin="17:00" data-dias="1,2,3,4,5">
+                                    Lun–Vie · 09:00 a 17:00 (8 h)
+                                </button>
+                                <button type="button" class="btn btn-sm btn-outline-secondary btn-preset-jornada" data-inicio="08:00" data-fin="16:00" data-dias="1,2,3,4,5,6">
+                                    Lun–Sáb · 08:00 a 16:00 (8 h)
+                                </button>
+                            </div>
+                        </div>
 
-                            @Html.LabelFor(m => m.DiaSemana)
-
-                            <select id="DiaSemana"
-                                    name="DiaSemana"
-                                    class="form-select">
-
-                                <option value="">
-                                    Seleccione un día
-                                </option>
-
+                        <div class="form-group mb-3" id="GrupoDiasSemana">
+                            <label class="form-label fw-semibold d-block">Días laborales</label>
+                            <div class="d-flex flex-wrap gap-3">
                                 @if (diasSemana != null)
                                 {
                                     foreach (var dia in diasSemana)
                                     {
-                                        <option value="@dia.Key"
-                                                @(Model.DiaSemana == dia.Key ? " selected" : "")>
-                                            @dia.Value
-                                        </option>
+                                        bool marcado = diasMarcados.Contains(dia.Key);
+                                        <div class="form-check">
+                                            <input class="form-check-input chk-dia-semana"
+                                                   type="checkbox"
+                                                   name="DiasSeleccionados"
+                                                   value="@dia.Key"
+                                                   id="dia_@dia.Key"
+                                                   @(marcado ? "checked" : "") />
+                                            <label class="form-check-label" for="dia_@dia.Key">@dia.Value</label>
+                                        </div>
                                     }
                                 }
-
-                            </select>
-
-                            @Html.ValidationMessageFor(
-                                m => m.DiaSemana,
-                                "",
-                                new { @class = "text-danger small" })
-
+                            </div>
+                            @Html.ValidationMessageFor(m => m.DiasSeleccionados, "", new { @class = "text-danger small d-block mt-1" })
                         </div>
 
                         <div class="row">
-
-                            <div class="col-12 col-md-6">
-
+                            <div class="col-12 col-md-4">
                                 <div class="form-group mb-3">
-
-                                    @Html.LabelFor(m => m.HoraInicio)
-
+                                    @Html.LabelFor(m => m.HoraInicio, new { @class = "form-label fw-semibold" })
                                     @Html.TextBoxFor(
                                         m => m.HoraInicio,
                                         "{0:hh\\:mm}",
-                                        new
-                                        {
-                                            @class = "form-control",
-                                            type = "time"
-                                        })
-
-                                    @Html.ValidationMessageFor(
-                                        m => m.HoraInicio,
-                                        "",
-                                        new { @class = "text-danger small" })
-
+                                        new { @class = "form-control", type = "time", id = "HoraInicio" })
+                                    @Html.ValidationMessageFor(m => m.HoraInicio, "", new { @class = "text-danger small" })
                                 </div>
-
                             </div>
 
-                            <div class="col-12 col-md-6">
-
+                            <div class="col-12 col-md-4">
                                 <div class="form-group mb-3">
-
-                                    @Html.LabelFor(m => m.HoraFin)
-
+                                    @Html.LabelFor(m => m.HoraFin, new { @class = "form-label fw-semibold" })
                                     @Html.TextBoxFor(
                                         m => m.HoraFin,
                                         "{0:hh\\:mm}",
-                                        new
-                                        {
-                                            @class = "form-control",
-                                            type = "time"
-                                        })
-
-                                    @Html.ValidationMessageFor(
-                                        m => m.HoraFin,
-                                        "",
-                                        new { @class = "text-danger small" })
-
+                                        new { @class = "form-control", type = "time", id = "HoraFin" })
+                                    @Html.ValidationMessageFor(m => m.HoraFin, "", new { @class = "text-danger small" })
                                 </div>
-
                             </div>
 
-                        </div>
-
-                        <div class="form-group mb-3">
-
-                            <label>Duración de la cita</label>
-
-                            <div class="input-group">
-
-                                <span class="input-group-text">
-                                    <i class="bi bi-clock"></i>
-                                </span>
-
-                                <input type="text"
-                                       id="DuracionCita"
-                                       class="form-control"
-                                       value="30 minutos"
-                                       readonly />
-
+                            <div class="col-12 col-md-4">
+                                <div class="form-group mb-3">
+                                    @Html.LabelFor(m => m.DuracionCita, new { @class = "form-label fw-semibold" })
+                                    <select id="DuracionCita" name="DuracionCita" class="form-select">
+                                        <option value="30" @(Model.DuracionCita == 30 ? "selected" : "")>30 minutos</option>
+                                        <option value="45" @(Model.DuracionCita == 45 ? "selected" : "")>45 minutos</option>
+                                        <option value="60" @(Model.DuracionCita == 60 ? "selected" : "")>60 minutos</option>
+                                    </select>
+                                    @Html.ValidationMessageFor(m => m.DuracionCita, "", new { @class = "text-danger small" })
+                                </div>
                             </div>
-
-                            <small class="text-muted">
-                                La duración de cada cita está establecida
-                                en 30 minutos.
-                            </small>
-
                         </div>
 
-                        <button type="submit"
-                                class="btn btn-primary">
+                        <div class="mb-3">
+                            <small id="ResumenJornada" class="text-muted fw-semibold"></small>
+                        </div>
 
-                            <i class="bi bi-check-lg me-1"></i>
-                            Guardar Horario
-
+                        <button type="submit" class="btn btn-primary">
+                            <i class="bi bi-check-lg me-1"></i>Guardar Horario
                         </button>
                     }
-
                 </div>
-
             </div>
-
         </div>
-
     </div>
-
 </section>
 
 @section scripts {
-
     <script src="~/Scripts/horariosmedicos.js?v=@System.IO.File.GetLastWriteTime(Server.MapPath("~/Scripts/horariosmedicos.js")).Ticks"></script>
-
 }

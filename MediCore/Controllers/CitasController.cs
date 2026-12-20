@@ -434,21 +434,18 @@ namespace MediCore.Controllers
                     int diaSemana = (int)fecha.DayOfWeek;
                     diaSemana = (diaSemana == 0) ? 7 : diaSemana;
 
-                    var horario = db.HorariosMedicos.FirstOrDefault(h =>
-                        h.id_doctor == idDoctor &&
-                        h.dia_semana == diaSemana &&
-                        h.estado == "ACTIVO");
+                    var horarios = db.HorariosMedicos
+                        .Where(h =>
+                            h.id_doctor == idDoctor &&
+                            h.dia_semana == diaSemana &&
+                            h.estado == "ACTIVO")
+                        .OrderBy(h => h.hora_inicio)
+                        .ToList();
 
-                    if (horario == null)
+                    if (!horarios.Any())
                     {
-
-                        return Json(new List<object>(),
-                            JsonRequestBehavior.AllowGet);
+                        return Json(new List<object>(), JsonRequestBehavior.AllowGet);
                     }
-
-                    System.Diagnostics.Debug.WriteLine("HORARIO ENCONTRADO");
-                    System.Diagnostics.Debug.WriteLine("Inicio: " + horario.hora_inicio);
-                    System.Diagnostics.Debug.WriteLine("Fin: " + horario.hora_fin);
 
                     var citasOcupadas = db.Citas
                         .Where(c =>
@@ -460,22 +457,27 @@ namespace MediCore.Controllers
                         .ToList();
 
                     var horasDisponibles = new List<object>();
+                    var horasAgregadas = new HashSet<TimeSpan>();
 
-                    TimeSpan hora = horario.hora_inicio;
-
-                    while (hora < horario.hora_fin)
+                    foreach (var horario in horarios)
                     {
-                        if (!citasOcupadas.Contains(hora))
-                        {
-                            horasDisponibles.Add(new
-                            {
-                                valor    = hora.ToString(@"hh\:mm"),
-                                texto    = hora.ToString(@"hh\:mm"),
-                                duracion = horario.duracion_cita_min
-                            });
-                        }
+                        int duracion = horario.duracion_cita_min >= 15 ? horario.duracion_cita_min : 30;
+                        TimeSpan hora = horario.hora_inicio;
 
-                        hora = hora.Add(TimeSpan.FromMinutes(horario.duracion_cita_min));
+                        while (hora.Add(TimeSpan.FromMinutes(duracion)) <= horario.hora_fin)
+                        {
+                            if (!citasOcupadas.Contains(hora) && horasAgregadas.Add(hora))
+                            {
+                                horasDisponibles.Add(new
+                                {
+                                    valor    = hora.ToString(@"hh\:mm"),
+                                    texto    = hora.ToString(@"hh\:mm"),
+                                    duracion = duracion
+                                });
+                            }
+
+                            hora = hora.Add(TimeSpan.FromMinutes(duracion));
+                        }
                     }
 
                     System.Diagnostics.Debug.WriteLine("Cantidad de horas: " + horasDisponibles.Count);

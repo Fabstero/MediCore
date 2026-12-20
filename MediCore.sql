@@ -1001,47 +1001,37 @@ IF NOT EXISTS (SELECT 1 FROM dbo.Pacientes WHERE cedula='605700606')
     VALUES ('Isabella Ruiz Montoya','605700606','2018-05-20','F','87006006','iruiz@gmail.com','Guanacaste, Liberia, contiguo al hospital','ACTIVO',GETDATE());
 GO
 
-IF NOT EXISTS (SELECT 1 FROM dbo.HorariosMedicos hm JOIN dbo.Doctores d ON hm.id_doctor=d.id_doctor WHERE d.cedula='108900010' AND hm.dia_semana=1)
-BEGIN
-    DECLARE @dh1 INT; SELECT @dh1=id_doctor FROM dbo.Doctores WHERE cedula='108900010';
-    INSERT INTO dbo.HorariosMedicos (id_doctor,dia_semana,hora_inicio,hora_fin,duracion_cita_min,estado)
-    VALUES (@dh1,1,'08:00','12:00',30,'ACTIVO');
-END
-GO
-IF NOT EXISTS (SELECT 1 FROM dbo.HorariosMedicos hm JOIN dbo.Doctores d ON hm.id_doctor=d.id_doctor WHERE d.cedula='205800020' AND hm.dia_semana=2)
-BEGIN
-    DECLARE @dh2 INT; SELECT @dh2=id_doctor FROM dbo.Doctores WHERE cedula='205800020';
-    INSERT INTO dbo.HorariosMedicos (id_doctor,dia_semana,hora_inicio,hora_fin,duracion_cita_min,estado)
-    VALUES (@dh2,2,'09:00','13:00',45,'ACTIVO');
-END
-GO
-IF NOT EXISTS (SELECT 1 FROM dbo.HorariosMedicos hm JOIN dbo.Doctores d ON hm.id_doctor=d.id_doctor WHERE d.cedula='304700030' AND hm.dia_semana=3)
-BEGIN
-    DECLARE @dh3 INT; SELECT @dh3=id_doctor FROM dbo.Doctores WHERE cedula='304700030';
-    INSERT INTO dbo.HorariosMedicos (id_doctor,dia_semana,hora_inicio,hora_fin,duracion_cita_min,estado)
-    VALUES (@dh3,3,'07:00','11:00',30,'ACTIVO');
-END
-GO
-IF NOT EXISTS (SELECT 1 FROM dbo.HorariosMedicos hm JOIN dbo.Doctores d ON hm.id_doctor=d.id_doctor WHERE d.cedula='401600040' AND hm.dia_semana=4)
-BEGIN
-    DECLARE @dh4 INT; SELECT @dh4=id_doctor FROM dbo.Doctores WHERE cedula='401600040';
-    INSERT INTO dbo.HorariosMedicos (id_doctor,dia_semana,hora_inicio,hora_fin,duracion_cita_min,estado)
-    VALUES (@dh4,4,'13:00','17:00',30,'ACTIVO');
-END
-GO
-IF NOT EXISTS (SELECT 1 FROM dbo.HorariosMedicos hm JOIN dbo.Doctores d ON hm.id_doctor=d.id_doctor WHERE d.cedula='502500050' AND hm.dia_semana=5)
-BEGIN
-    DECLARE @dh5 INT; SELECT @dh5=id_doctor FROM dbo.Doctores WHERE cedula='502500050';
-    INSERT INTO dbo.HorariosMedicos (id_doctor,dia_semana,hora_inicio,hora_fin,duracion_cita_min,estado)
-    VALUES (@dh5,5,'10:00','14:00',30,'ACTIVO');
-END
-GO
-IF NOT EXISTS (SELECT 1 FROM dbo.HorariosMedicos hm JOIN dbo.Doctores d ON hm.id_doctor=d.id_doctor WHERE d.cedula='601400060' AND hm.dia_semana=1)
-BEGIN
-    DECLARE @dh6 INT; SELECT @dh6=id_doctor FROM dbo.Doctores WHERE cedula='601400060';
-    INSERT INTO dbo.HorariosMedicos (id_doctor,dia_semana,hora_inicio,hora_fin,duracion_cita_min,estado)
-    VALUES (@dh6,1,'14:00','18:00',45,'ACTIVO');
-END
+-- Jornadas laborales normales de 8 horas (Lunes a Viernes) para doctores semilla
+DECLARE @Jornadas TABLE (cedula nvarchar(20), hora_inicio time(7), hora_fin time(7), duracion int);
+INSERT INTO @Jornadas (cedula, hora_inicio, hora_fin, duracion) VALUES
+    ('108900010', '08:00', '16:00', 30),
+    ('205800020', '08:00', '16:00', 45),
+    ('304700030', '07:00', '15:00', 30),
+    ('401600040', '09:00', '17:00', 30),
+    ('502500050', '08:00', '16:00', 30),
+    ('601400060', '09:00', '17:00', 45);
+
+-- Ampliar a jornada de 8 horas los horarios semilla antiguos de 4 horas
+UPDATE hm
+SET hm.hora_inicio = j.hora_inicio,
+    hm.hora_fin    = j.hora_fin,
+    hm.duracion_cita_min = j.duracion
+FROM dbo.HorariosMedicos hm
+JOIN dbo.Doctores d ON hm.id_doctor = d.id_doctor
+JOIN @Jornadas j ON d.cedula = j.cedula
+WHERE DATEDIFF(HOUR, hm.hora_inicio, hm.hora_fin) = 4
+  AND hm.dia_semana BETWEEN 1 AND 5;
+
+-- Completar días laborales Lunes a Viernes faltantes para cada doctor semilla
+INSERT INTO dbo.HorariosMedicos (id_doctor, dia_semana, hora_inicio, hora_fin, duracion_cita_min, estado)
+SELECT d.id_doctor, dias.dia_semana, j.hora_inicio, j.hora_fin, j.duracion, 'ACTIVO'
+FROM @Jornadas j
+JOIN dbo.Doctores d ON d.cedula = j.cedula
+CROSS JOIN (VALUES (1),(2),(3),(4),(5)) AS dias(dia_semana)
+WHERE NOT EXISTS (
+    SELECT 1 FROM dbo.HorariosMedicos hm
+    WHERE hm.id_doctor = d.id_doctor AND hm.dia_semana = dias.dia_semana
+);
 GO
 
 IF NOT EXISTS (SELECT 1 FROM dbo.Citas c JOIN dbo.Pacientes p ON c.id_paciente=p.id_paciente JOIN dbo.Doctores d ON c.id_doctor=d.id_doctor WHERE p.cedula='110200101' AND d.cedula='108900010' AND c.fecha_cita='2026-08-18 08:00')
